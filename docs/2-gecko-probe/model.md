@@ -1,6 +1,6 @@
 # Gecko and Probe
 
-Version 0.22 · November 23, 2026
+Version 0.23 · November 28, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Scenario](scenario.md) · [D2 plan](work-plan.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
 
@@ -17,7 +17,7 @@ The user starts Gecko instances on available machines and platforms. Each Gecko 
 ```text
 Gecko jetson-01 advertises Capabilities: camera, gstreamer, tensorrt
 Gecko desktop-01 advertises Capabilities: ui.slider, ui.video_view
-Gecko jetson-01 exposes Probes: device discovery, camera access, inference test
+Gecko jetson-01 exposes Probes: device discovery, camera check, inference test
 
 Inference Point requires: a supported inference backend
 Line camera_front requires: Capabilities for all its Points
@@ -197,9 +197,11 @@ Concrete keys and formats have not been selected. This decision establishes chec
 | Basic machine information | Basic CPU information, including architecture, memory information, and disk information | A basic environment picture; exhaustive hardware assessment and performance testing are not required by this scope |
 | Accelerator discovery | Discover and identify GPUs and NPUs through the supported checks | Discovery does not establish execution support. NPU execution support and support for additional accelerator types are deferred beyond 1.0.0 |
 | DeepStream and OpenVINO support | Check and report environment support, with evidence and limitations of the performed checks | Exact validation depth remains open. Installed software alone does not confirm successful execution of a selected workload or support for every accelerator |
-| Camera discovery | Discover cameras through a limited set of supported interfaces, including scenarios involving RTSP sources, and expose findings for convenient configuration | Specific interfaces and RTSP discovery methods remain open; finding every camera or stream is not required |
+| Camera check | Discover cameras through a limited set of supported interfaces, including scenarios involving RTSP sources, and expose findings for convenient configuration; also check a supplied source address | Specific interfaces and RTSP discovery methods remain open; finding every camera or stream is not required |
 
-The [scenario](scenario.md#100-domain-cases-limited-reconnaissance) illustrates these cases and the independent manual configuration path. Exact check profiles, inputs, outputs, applicability conditions, limits, and success criteria remain to be defined. The coverage decision does not prescribe which checks run at startup, require every available check to run, or approve a general extensible reconnaissance framework.
+**Accepted (A2/D1/E1, partial):** camera discovery and checking a specific camera source address are forms of one client-addressable Camera Probe, rather than separate Probes. It supports three invocation forms: omitting explicit Check Input requests a general search through supported discovery interfaces; a Search Scope limits discovery to the supplied area; a specific source address requests a focused check, including for an address Gecko has not discovered or registered. General search is bounded by supported interfaces and does not promise to find every camera. The scope and address forms remain distinct from the Fact Subject of each resulting Fact. Exact input representation, supported search areas and interfaces, address validation, result criteria, and matching an addressed source to a discovered Camera remain open.
+
+The [scenario](scenario.md#100-domain-cases-limited-reconnaissance) illustrates these cases and the independent manual configuration path. Exact profiles for other checks, inputs, outputs, applicability conditions, limits, and success criteria remain to be defined. The coverage decision does not prescribe which checks run at startup, require every available check to run, or approve a general extensible reconnaissance framework.
 
 The broader Probe model permits diagnostics and measurements beyond this limited set; that generality does not make every possible check a 1.0.0 obligation. Concrete load-test coverage remains to be reconciled with the Mesh requirements in §3.5. Reconnaissance completeness is not a prerequisite for creating Points or Blocks under §2.2; readiness of a selected composition remains a separate concern.
 

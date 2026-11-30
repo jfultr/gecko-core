@@ -4,6 +4,24 @@ The active rules are in the [model](model.md); decision scope and status are in 
 
 Earlier entries use the current Probe terminology for diagnostic tasks; the original name was Axis / Axes. Dates and decision scope are preserved. The distinction from Capability was accepted on October 28, 2026, as recorded below.
 
+## 2026-11-28: One Camera Probe With Three Input Forms
+
+**ID:** parts of A2, D1, and E1. **Status:** partially accepted at the model level.
+
+**Question:** are camera discovery and a check of a supplied camera address separate client-addressable Probes, or forms of one Camera Probe?
+
+**Significant alternatives:** expose separate discovery and address-check Probes; or expose one Camera Probe with general search, scoped search, and specific-address invocation forms.
+
+**Choice:** one Camera Probe supports all three forms. No input requests general search through supported discovery interfaces; a Search Scope limits the area; a specific source address requests a focused check even before Gecko discovers or registers it. The active rule is in [model §3.7](model.md#37-limited-reconnaissance-in-100).
+
+**Reason:** the requested diagnostic concerns camera sources in each form. The optional Check Input changes the reach of one Probe; separate discovery and address-check identities are unnecessary for this initial domain contract. The three forms also exercise the distinction between a run's Check Input and the Fact Subject of each result.
+
+**Affected documents:** model 0.23, scenario, D2 plan, and development cycle log.
+
+**Open questions:** exact input representation and validation; supported search areas and interfaces, including default general-search reach; result criteria and limits; source identity and matching an addressed source to a discovered Camera (A2/C1–C2); and mapping Check Input to the common Operation Report `subject` (B2). This decision does not promise exhaustive discovery or choose a concrete Zenoh key.
+
+**Hypothesis and validation:** at U2, invoke the same Probe in all three forms, including a client-supplied RTSP address before discovery. Verify that each run retains its own `operation.id`, reports the requested input, and associates each independently available Fact with the object it describes. This is a model decision without an experiment.
+
 ## 2026-11-23: Names for Check and Fact Roles
 
 **ID:** parts of A2 and C1. **Status:** partially accepted at the model level.
