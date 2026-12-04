@@ -1,12 +1,12 @@
 # Gecko and Probe
 
-Version 0.23 · November 28, 2026
+Document revision 0.27 · December 4, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Scenario](scenario.md) · [D2 plan](work-plan.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
 
 ## 1. Gecko
 
-The user starts Gecko instances on available machines and platforms. Each Gecko instance discovers accessible Devices, exposes discovered or explicitly connected Cameras, advertises Capabilities, known processing implementations, and connected services, and exposes available Probes for discovery and diagnostics. Gecko instances that can reach one another form a Mesh; supported connection checks provide bandwidth and latency measurements.
+The user starts Gecko runtime instances on available machines and platforms. The Gecko runtime depends on a compatible Reconnaissance subsystem, which discovers accessible Devices and offers Probes for discovery and diagnostics. Gecko exposes its results and API, discovered or explicitly connected Cameras, Capabilities, known processing implementations, and connected services. Gecko instances that can reach one another form a Mesh; supported connection checks provide bandwidth and latency measurements.
 
 “The Gecko project” refers to the whole system, while “a Gecko instance” refers to a particular runtime. A machine provides the environment for Gecko. This document does not constrain the number of instances on one machine.
 
@@ -47,15 +47,21 @@ An absent finding does not by itself establish that a Device or Capability is ab
 
 Creation and configuration are distinct from execution at a selected location. The selected implementation's execution requirements still apply: an unsupported CPU architecture or an unavailable required backend may prevent execution there without prohibiting creation of the Point or Block. The timing of validation, evidence required for launch, and treatment of unknown compatibility remain open in the corresponding placement, preparation, and execution contracts. This decision does not require a universal blocking/non-blocking classification of Capabilities.
 
-## 3. Preliminary Probe Model
+## 3. Reconnaissance and Probe Model
 
 **Status:** a working model for further analysis, with accepted rules marked explicitly. Probe and Capability are distinct as defined in §2.1. This section develops diagnostic tasks and their runs; operation sets, result formats, and execution rules are not yet complete.
+
+**Accepted (A2/A3/B1, partial):** Reconnaissance is a separately developed and versioned domain subsystem above Probes. It owns the selection and composition of Probe work. Its Reconnaissance Policy selects initial and subsequent Probe runs from available findings, Probe applicability rules, and diagnostic context. Gecko is the runtime that depends on a compatible Reconnaissance public contract, exposes it through the instance namespace and API, and supplies runtime integration; Probe selection rules and their implementation belong to Reconnaissance. Reconnaissance versions are independent of Gecko versions. This boundary does not require a separate process, service, or repository. The subsystem version scheme, compatibility declaration, policy rule form, admission limits, run relationships, and division of fact publication and retention remain open. The document revision above is not a Reconnaissance release version.
+
+The levels are **Reconnaissance → Probe → Probe Strategy → Probe Primitive**. Reconnaissance Policy decides *which Probe run to start*; a Probe Strategy decides *which Primitives to execute inside that run*. Operation provides the common run lifecycle, without making either domain decision.
 
 ### 3.1. Purpose and Invocation Form
 
 **A Probe is a separately addressable diagnostic task for discovery, validation, search, testing, and obtaining useful artifacts or cache.** Its main purpose is to identify problems, blocking conditions, and bottlenecks promptly, either in advance or on request, and provide results to Gecko and an agent.
 
-**Accepted (A2, partial):** a Probe is the client-addressable description and invocation contract of a diagnostic task. Its implementation is a separate internal concept bound to the Probe to perform the check; clients invoke the Probe rather than its implementation. This distinction does not require multiple implementations per Probe, runtime replacement, or a client-facing implementation catalog. Implementation identity and version, binding lifecycle, compatibility, selection, and attribution in run evidence remain open in A2, D1, and E2.
+**Accepted (A2/A3, partial):** a Probe is the separately addressable description and invocation contract of a diagnostic task. A Probe Strategy is an internal implementation of that contract for a supported form of Check Input. It organizes Probe Primitives, the concrete diagnostic steps that obtain observations or findings. The Probe contract determines which Strategy handles an input; Strategies may reuse Primitives. Reconnaissance or an external caller invokes the Probe, not its Strategy or Primitives. These internal levels do not create separate Probe runs or Operation identities: one accepted Probe invocation remains one run with its `operation.id`, regardless of how many Primitives its Strategy executes.
+
+A Primitive is atomic from the Strategy's perspective as a unit of diagnostic work; this does not imply a transaction, a single finding, or a separately addressable operation. The decision does not require a one-to-one mapping between input forms and Strategies, multiple implementations for one input form, runtime replacement, or a client-facing Strategy or Primitive catalog. Strategy identity and version, binding lifecycle, compatibility, selection beyond the input form, Primitive reuse boundaries, step-level evidence, and failure and cancellation behavior within a Strategy remain open in A2, B2, C1, D1, and E2.
 
 The working interaction form is **one invocation → observable progress → results as data, artifacts, or cache**. A Probe run has a bounded goal and a clear end; specific durations, limits, and interruption rules remain undefined.
 
@@ -76,7 +82,7 @@ These result types can coexist: discovering a blocker does not make data already
 
 **Accepted (A2, partial):** a Fact is a separate logical domain entity from a finding in an Operation Report. A report finding records what a particular Probe run reported; an available Fact can be accessed and referenced independently of that report and retains a link to the supporting run evidence. Other checks and clients can use an available Fact as input or evidence under its applicable conditions. Reuse of a Fact does not replace execution of an explicitly requested new Probe run.
 
-Which findings become Facts, Fact identity, publication responsibility, applicability, freshness, revision or replacement, storage, and retention remain open in A2 and C1–C4. This logical distinction does not select a storage mechanism or make a Fact valid indefinitely.
+Primitives may obtain findings, while the Strategy composes the run's domain result. A Primitive finding does not automatically become an independently available Fact. Which findings become Facts, Fact identity, publication responsibility, applicability, freshness, revision or replacement, storage, and retention remain open in A2 and C1–C4. This logical distinction does not select a storage mechanism or make a Fact valid indefinitely.
 
 **Accepted (A2/C1, partial):** what a Probe run was asked to check and what a resulting Fact describes have different roles. A run may check a particular object or examine a wider area. A discovery run may produce Facts about several objects found within that area; the object each Fact describes need not be the run's checked object or area.
 
@@ -85,7 +91,7 @@ Which findings become Facts, Fact identity, publication responsibility, applicab
 | Domain term | Meaning in the Probe domain |
 |---|---|
 | **Check Input** | What a Probe run is asked to check; it may include a Check Target or Search Scope and applicable parameters. The Probe contract defines supported inputs. |
-| **Check Target** | A particular object supplied for a focused check, such as a known Device or a client-supplied source. |
+| **Check Target** | A particular object supplied for a focused check, such as a known Device or an externally supplied source. |
 | **Search Scope** | The area or set examined by a discovery check, which may yield findings about multiple objects. |
 | **Fact Subject** | The object about which an independently available Fact makes its statement. |
 
@@ -93,7 +99,7 @@ The Probe-specific mapping of Check Input to the common Operation Report's `subj
 
 **Operation Report: a Probe run.** Invocation, intermediate messages, and the final outcome use the common [Operation contract](../../docs-modules/operation/spec/model.md) core. A report is associated with a particular Probe run, rather than just a check type. This is a working form of message content; exact structures and keys are refined separately.
 
-Common execution mechanics belong to the [Operation foundational module](../core-modules.md#core-op-boundary-and-work). Probe defines what it checks, its results, constraints, and blockers; Gecko's reconnaissance policy selects subsequent checks. The common core does not depend on these domain rules.
+Common execution mechanics belong to the [Operation foundational module](../core-modules.md#core-op-boundary-and-work). Probe defines what it checks, its results, constraints, and blockers; Reconnaissance Policy selects subsequent checks. The common core does not depend on these domain rules.
 
 | Report field | What a Probe run records |
 |---|---|
@@ -107,7 +113,7 @@ Common execution mechanics belong to the [Operation foundational module](../core
 | `explanation` | What was sought or checked, what was found, why a blocker arose, and what supports the conclusion; text suitable for agent context |
 | `next_actions` | Instructions and possible agent or user actions, such as installing a driver and then explicitly running the check; instructions do not mean a fix has been performed |
 | `evidence` | Measurement conditions and criteria, diagnostic data, references to artifacts and useful Gecko cache, and information about result freshness |
-| `children` | Relationships to child Probe runs, where the domain contract defines them; Gecko policy initiates subsequent checks rather than Probes invoking each other; provisionally the tree belongs to one Gecko |
+| `children` | Relationships to child Probe runs, where the domain contract defines them; Reconnaissance initiates subsequent checks rather than Probes invoking each other; provisionally the tree belongs to one Gecko |
 | `details` | Domain characteristics and data of the particular Probe; a readiness assessment is added only if the task actually provides one under its contract |
 
 Probe uses the module's [full snapshot contract](../../docs-modules/operation/spec/model.md#6-snapshots-and-core-authority). Its domain content includes findings already obtained, current blockers, and artifact references; the Probe profile does not define snapshot numbering or Zenoh retention mechanisms.
@@ -118,23 +124,29 @@ Identity and context are available at execution start. Progress, discovered data
 
 The AI agent interface is a substantial part of the Probe model. Gecko can detect a problem without necessarily having the means to fix it. A Probe must give the agent understandable context: the discovered condition, its impact, facts obtained, and instructions for further action. A successful report is also useful as context and a basis for subsequent decisions.
 
-For example, a Probe discovers a missing required NVIDIA driver and returns a blocker with diagnostics and installation instructions. An agent has a broader set of tools for interacting with the OS and user and can use these instructions to fix the problem. This does not require the Probe itself to install the driver. After an external fix, the user or agent explicitly runs the check again: a new run with a new identity, rather than resuming the previous one. The current run ends with the blocker and obtained data; it does not automatically wait for a fix and continue. The agent's specific authority remains open. The common rule is defined in the [module lifecycle](../../docs-modules/operation/spec/model.md#7-lifecycle-and-cancellation).
+For example, a Probe discovers a missing required NVIDIA driver and returns a blocker with diagnostics and installation instructions. An agent has a broader set of tools for interacting with the OS and user and can use these instructions to fix the problem. This does not require the Probe itself to install the driver. After an external fix, a caller may explicitly request another check; Reconnaissance may initiate one if its Policy has an applicable trigger, whose definition remains open. Either path creates a new run with a new identity rather than resuming the previous one. The current run ends with the blocker and obtained data; it does not automatically wait for a fix and continue. The agent's specific authority remains open. The common rule is defined in the [module lifecycle](../../docs-modules/operation/spec/model.md#7-lifecycle-and-cancellation).
 
 ### 3.4. Preliminary Probes and Check Chains
 
-After startup, Gecko may start preliminary Probes. Their findings provide grounds for further checks. Provisionally, these chains are considered within one Gecko; this model does not approve Probe invocations across Gecko instances. For example:
+After a Gecko starts, Reconnaissance may start preliminary Probes. Their findings provide grounds for further checks. Provisionally, these chains are considered within one Gecko; this model does not approve Probe invocations across Gecko instances. For example:
 
 ```text
-Gecko starts Device discovery
+Reconnaissance starts Device discovery
 Device discovery publishes a discovered Device
-Gecko policy starts Device inference test for that Device
+Reconnaissance Policy starts Device inference test for that Device
 ```
 
 Discovering a Device provides grounds for testing inference on it. Obtained data, artifacts, cache, and blockers form the environment diagnostic result. Checks may run in advance at Gecko startup or as needed during subsequent work.
 
-**Accepted:** an individual Probe performs its check and publishes findings and a report; it does not invoke other Probes directly. Available Probes describe the facts and applicability conditions required to start them. As results appear, Gecko's reconnaissance policy matches them against those conditions, selects subsequent checks, and initiates them. It can use a finding before the originating check completes because partial results are published as they appear. The policy considers the current diagnostic context: automatic reconnaissance at Gecko startup or a client request. The concrete condition description, initial check selection, permitted load, and protection against cycles remain undefined.
+**Accepted:** an individual Probe performs its check and publishes findings and a report; it does not invoke other Probes directly. Available Probes describe the facts and applicability conditions required to start them. As results appear, Reconnaissance Policy matches them against those conditions, selects subsequent checks, and Reconnaissance initiates them. It can use a finding before the originating check completes because partial results are published as they appear. The policy considers the current diagnostic context: automatic reconnaissance after Gecko startup or an explicit request. The concrete condition description, initial check selection, permitted load, and protection against cycles remain undefined.
 
-**Accepted:** preliminary checks are ordinary Probe runs initiated automatically at Gecko startup. Preliminary and client-requested runs share an execution, observation, results, and cancellation contract. A user can request cancellation of a preliminary check and start additional chains through the same run management interface. These actions change current work without putting Gecko into a special mode. A run's origin is preserved in its context: automatic Gecko startup, a client request, or policy initiation following another Probe result; common execution rules do not depend on the initiator.
+**Design lens for B1/D2:** the main scenario should work without a client orchestrating Probe runs: Reconnaissance starts useful checks, and a client can obtain facts, current work, and reports by observation. This describes the scenario and its usability goal, not a restriction on callers. An explicit Probe request remains part of Gecko's public API, including for developer tooling, under the same run and retry contract as automatic work. The eventual access policy and the triggers for later automatic rechecks remain open.
+
+**Working hypothesis for U2:** a Strategy checks its input, available Primitives, and the facts needed by its steps. Missing facts can be reported as requirements to Reconnaissance Policy, which may select another Probe able to obtain them and re-evaluate the Strategy when findings arrive. A missing Primitive is an unavailable implementation step, distinct from missing facts. These relationships concern required data rather than mandatory completion of a named predecessor Probe. The response form, automatic selection limits, waiting behavior, and handling of an unsatisfied requirement remain open for experiment and B1–B2/D2 contracts.
+
+A Strategy's invocation of Primitives is internal to one Probe run. It is distinct from Reconnaissance starting another Probe run in response to findings. Primitives can contribute partial findings without becoming child Probe runs.
+
+**Accepted:** preliminary checks are ordinary Probe runs initiated automatically at Gecko startup. Preliminary and explicitly requested runs share an execution, observation, results, and cancellation contract. An external caller can request cancellation of a preliminary check and start additional chains through the same run management interface, subject to the eventual access policy. These actions change current work without putting Gecko into a special mode. A run's origin is preserved in its context: automatic Gecko startup, an explicit request, or policy initiation following another Probe result; common execution rules do not depend on the initiator.
 
 This decision does not define initial check selection, cancellation propagation to related runs, admission of competing checks, or the fate of partial results after cancellation. These parts of the common contract remain open.
 
@@ -142,9 +154,9 @@ Run relationships, subsequent-check selection conditions, progress and result ag
 
 **Accepted:** Gecko's state lets a client understand whether Probe work is currently in progress. Discovered data and individual run reports are available as they appear. A client connecting later receives facts already available and can observe subsequent results.
 
-The absence of current Probe work does not confirm that everything possible has been checked or that Gecko is ready for a particular App. A Probe that ended with a blocker is no longer running; its blocker and partial results remain available under report retention rules. Gecko or a client may start new checks later. Init and Postinit remain descriptive discovery concepts, rather than separate operations or a mandatory barrier for subsequent actions ([Mesh / App, §2.3](../1-mesh-app/model.md#23-discovery-and-probe-work)).
+The absence of current Probe work does not confirm that everything possible has been checked or that Gecko is ready for a particular App. A Probe that ended with a blocker is no longer running; its blocker and partial results remain available under report retention rules. Reconnaissance may start new checks later, and callers can request them directly through Gecko's API. Init and Postinit remain descriptive discovery concepts, rather than separate operations or a mandatory barrier for subsequent actions ([Mesh / App, §2.3](../1-mesh-app/model.md#23-discovery-and-probe-work)).
 
-The [1.0.0 end-to-end scenario](scenario.md) connects preliminary checks, client connection, and an individual Probe invocation. Gecko's state format, specific preliminary checks, and policy rules for selecting subsequent Probes are refined during domain contract development.
+The [1.0.0 end-to-end scenario](scenario.md) connects automatic preliminary and subsequent checks with a late client observing their results. Explicit Probe invocation is a separate scenario variant, illustrated with developer tooling; it uses the same addressable Probe contract. Gecko's state format and Reconnaissance's preliminary checks and policy rules are refined during domain contract development.
 
 ### 3.5. Boundary with Mesh / App
 
@@ -156,9 +168,9 @@ The preliminary model does not itself approve the Mesh / App contract or establi
 
 ### 3.6. Probe in Gecko's Zenoh API
 
-At the Mesh level before Build, each Gecko can be addressed directly to request individual checks through its Zenoh API (edge communication). A Probe must appear explicitly in this API as a separately addressable entity. Addressing a check preserves its association with a particular Gecko and Probe; it cannot be reduced to an anonymous check operation on Gecko itself.
+Each Gecko can be addressed directly to request individual checks through its Zenoh API (edge communication), including before an App exists. Developer tooling is one such caller. A Probe must appear explicitly in this API as a separately addressable entity. Addressing a check preserves its association with a particular Gecko and Probe; it cannot be reduced to an anonymous check operation on Gecko itself. The main automatic scenario uses observation, but it does not remove or narrow the explicit invocation mechanism.
 
-**Accepted (A2/D1, partial):** when a Probe supports a client-supplied Check Target, a client can invoke it for an object that Gecko has not previously discovered or registered. For example, a supported camera check can receive a manually supplied RTSP source. Prior discovery or registration is not a general prerequisite for direct Probe invocation. This does not require every Probe to accept arbitrary Check Targets. The representation and validation of a supplied Check Target, any later persistent identity, and matching it to discovered objects remain open.
+**Accepted (A2/D1, partial):** when a Probe supports an externally supplied Check Target, a caller can invoke it for an object that Gecko has not previously discovered or registered. For example, a supported camera check can receive a manually supplied RTSP source. Prior discovery or registration is not a general prerequisite for direct Probe invocation. This does not require every Probe to accept arbitrary Check Targets. The representation and validation of a supplied Check Target, any later persistent identity, and matching it to discovered objects remain open.
 
 **Accepted:** a Probe and an individual Probe run are distinct. The run's identifier is the `operation.id` assigned on acceptance; no separate `probe_run_id` is defined. A reference to a run includes its Gecko and Probe context. A newly accepted request creates a distinguishable run. Parameters, state, progress, results, artifacts, and blockers belong to the corresponding run. Retrying the same request with the previous `request_id` returns the previous operation without new execution under the [module identity contract](../../docs-modules/operation/spec/model.md#4-requests-identity-and-public-api). `request_id` identifies the caller's request for retry purposes, not the Probe run. This decision does not determine whether several runs can execute concurrently, the global uniqueness scope of `operation.id`, or a concrete address format.
 
@@ -199,7 +211,9 @@ Concrete keys and formats have not been selected. This decision establishes chec
 | DeepStream and OpenVINO support | Check and report environment support, with evidence and limitations of the performed checks | Exact validation depth remains open. Installed software alone does not confirm successful execution of a selected workload or support for every accelerator |
 | Camera check | Discover cameras through a limited set of supported interfaces, including scenarios involving RTSP sources, and expose findings for convenient configuration; also check a supplied source address | Specific interfaces and RTSP discovery methods remain open; finding every camera or stream is not required |
 
-**Accepted (A2/D1/E1, partial):** camera discovery and checking a specific camera source address are forms of one client-addressable Camera Probe, rather than separate Probes. It supports three invocation forms: omitting explicit Check Input requests a general search through supported discovery interfaces; a Search Scope limits discovery to the supplied area; a specific source address requests a focused check, including for an address Gecko has not discovered or registered. General search is bounded by supported interfaces and does not promise to find every camera. The scope and address forms remain distinct from the Fact Subject of each resulting Fact. Exact input representation, supported search areas and interfaces, address validation, result criteria, and matching an addressed source to a discovered Camera remain open.
+**Accepted (A2/D1/E1, partial):** camera discovery and checking a specific camera source address are forms of one addressable Camera Probe, rather than separate Probes. It supports three invocation forms: omitting explicit Check Input requests a general search through supported discovery interfaces; a Search Scope limits discovery to the supplied area; a specific source address requests a focused check, including for an address Gecko has not discovered or registered. General search is bounded by supported interfaces and does not promise to find every camera. The scope and address forms remain distinct from the Fact Subject of each resulting Fact. Exact input representation, supported search areas and interfaces, address validation, result criteria, and matching an addressed source to a discovered Camera remain open.
+
+For example, a search Strategy can enumerate candidate addresses and use an address-check Primitive for each. A focused Strategy can use that same Primitive directly for the supplied address. General and scoped search may share a Strategy or use different ones; the three invocation forms do not prescribe the number of Strategies. The Primitive's findings contribute to the Camera Probe run and do not create separately addressable checks.
 
 The [scenario](scenario.md#100-domain-cases-limited-reconnaissance) illustrates these cases and the independent manual configuration path. Exact profiles for other checks, inputs, outputs, applicability conditions, limits, and success criteria remain to be defined. The coverage decision does not prescribe which checks run at startup, require every available check to run, or approve a general extensible reconnaissance framework.
 

@@ -10,7 +10,7 @@ The sources are the conversations [“Gecko and Kubernetes Comparison”](https:
 
 The Mesh exchanges facts and capabilities without centralized management and exposes available facts during discovery. Pub/sub is an architectural foundation; the broker's role and minimum requirements are defined at Mesh level. Init and Postinit describe discovery without a mandatory complete-collection boundary; Build prepares a selected revision, and Activation separately permits operational execution. App denotes the composition, not a stage. Placement options, responsibility distribution, and open questions are defined in [Mesh / App](../1-mesh-app/model.md). The Planner is an external App construction system; in the first version, the Gecko that created an App performs App Authority and Coordinator responsibilities for operations requiring coordination. Update and message delivery mechanisms belong to the broker; domain contracts belong to the relevant Gecko layers.
 
-These questions refine implementation while preserving the foundation: Gecko discovers Devices, exposes Cameras, advertises Capabilities, and exposes Probes for discovery and diagnostics; an App defines a shared experience for evaluating a task using Mesh capabilities regardless of interaction mechanism; Lines define execution boundaries; Points organize processing and declare control/view/trace capabilities; Views present an App to users; Edges define supported connections; Blocks are defined by domain contracts; Anchors describe Line dependencies on their providers. Provider preparation is a separate optional capability that does not change a Block’s contract.
+These questions refine implementation while preserving the foundation: Gecko exposes a Reconnaissance subsystem that organizes Probes for discovery and diagnostics, exposes Devices and Cameras, and advertises Capabilities; an App defines a shared experience for evaluating a task using Mesh capabilities regardless of interaction mechanism; Lines define execution boundaries; Points organize processing and declare control/view/trace capabilities; Views present an App to users; Edges define supported connections; Blocks are defined by domain contracts; Anchors describe Line dependencies on their providers. Provider preparation is a separate optional capability that does not change a Block’s contract.
 
 **Related documents:**
 
@@ -21,7 +21,7 @@ These questions refine implementation while preserving the foundation: Gecko dis
 
 ## 1. Core Idea
 
-The user starts Gecko instances on available machines and platforms. Each Gecko instance discovers accessible Devices, exposes discovered or explicitly connected Cameras, advertises Capabilities, known processing implementations, and connected services, and exposes available Probes for discovery and diagnostics. Gecko instances that can reach one another form a Mesh; supported connection checks provide bandwidth and latency measurements.
+The user starts Gecko runtime instances on available machines and platforms. Gecko depends on a separately developed and versioned Reconnaissance subsystem, which discovers accessible Devices and offers Probes for discovery and diagnostics. Gecko exposes its results and API, discovered or explicitly connected Cameras, Capabilities, known processing implementations, and connected services. Gecko instances that can reach one another form a Mesh; supported connection checks provide bandwidth and latency measurements.
 
 For a task, an external Planner builds processing compositions and placements using Mesh facts and Gecko APIs. An App combines a composition description with the interaction available to its user: discover capabilities, assemble or select an option, validate it, start it, observe results, and change processing. The selected option has an explicit configuration of Lines, supported connections, dependencies on Blocks, and Views that can be saved. A Line consists of Points and executes in one dedicated process with the Gecko runtime. A Block is defined by a domain contract understood by Gecko; a service satisfying that contract is connected as a Block. An Anchor defines a particular Line’s dependency on that provider. A View presents selected App data, controls, and diagnostics to the user.
 
@@ -72,7 +72,7 @@ The initial Mesh / App pass fixes scope and required behavior. It does not requi
 
 The [development progress document](../development-cycle.md) records the current position, downward and upward milestones, evidence, and the separate Mesh / App return list. It is the current plan; earlier architecture discussion plans remain historical context.
 
-## 2. Thirteen Core Terms
+## 2. Fourteen Core Terms
 
 | Term | Definition | Practical Boundary |
 |---|---|---|
@@ -86,7 +86,8 @@ The [development progress document](../development-cycle.md) records the current
 | **[Anchor](../3-block-anchor/model.md)** | A Line’s dependency on a shared service, specifying the required contract and the conditions under which the Line can operate. | References a particular Block; records required capabilities, readiness conditions, and behavior when unavailable. |
 | **[Edge](../4-line-point-edge-view/model.md)** | A supported way to connect one Point’s output to another Point’s input, with defined rules and constraints. | Applied to particular Point interfaces during assembly; the Points may belong to the same Line or different Lines. An exposed Line interface refers to a Point interface. |
 | **[Capability](../2-gecko-probe/model.md#2-capabilities-and-execution-requirements)** | An execution possibility in a particular Gecko's environment, considering hardware, software, and access conditions. | Matched against local requirements of selected implementations; supporting facts have conditions and freshness. It does not guarantee free resources or App readiness; Block availability is checked through Anchors. |
-| **[Probe](../2-gecko-probe/model.md#3-preliminary-probe-model)** | A separately addressable diagnostic task for discovery, validation, search, testing, and obtaining useful artifacts or cache. | A Probe run is one execution through Operation. Results provide facts and may support or refute Capability availability; an available Probe does not establish that availability. |
+| **[Reconnaissance](../2-gecko-probe/model.md#3-reconnaissance-and-probe-model)** | A separately developed and versioned domain subsystem above Probes for selecting and composing diagnostic work. | Reconnaissance Policy selects initial and subsequent Probe runs; the Gecko runtime depends on a compatible Reconnaissance contract and exposes its results through the instance API. |
+| **[Probe](../2-gecko-probe/model.md#3-reconnaissance-and-probe-model)** | A separately addressable diagnostic task for discovery, validation, search, testing, and obtaining useful artifacts or cache. | A Probe run is one execution through Operation. Results provide facts and may support or refute Capability availability; an available Probe does not establish that availability. |
 | **[Device](#4-devices)** | An addressable hardware execution unit accessible to a particular Gecko instance. | A CPU, GPU, or other accelerator with characteristics, internal structure, resources, and state; it is distinct from a Block, Capability, or Probe. |
 | **[Camera](#5-cameras)** | An addressable source of images from a particular camera, discovered or explicitly connected to Gecko. | Exposes known streams or image acquisition modes and access conditions. A Source Point acquires its data for a Line; a Camera retains its identity independently of the Line and is distinct from a compute Device, Point, Capability, or Probe. |
 
@@ -127,10 +128,12 @@ This diagram describes placement and execution. An App can span several Gecko in
 flowchart TB
     Mesh[Mesh] -->|includes| Gecko[Gecko instances]
     Gecko -->|advertises| Capability[Capabilities]
-    Gecko -->|exposes available| Probe[Probes]
+    Gecko -->|depends on and exposes| Reconnaissance[Reconnaissance]
+    Reconnaissance -->|offers available| Probe[Probes]
     Probe -->|runs produce| Facts[Environment facts]
     Facts -.->|evidence for availability of| Capability
-    Gecko -->|discovers| Device[Devices]
+    Reconnaissance -->|discovers| Device[Devices]
+    Gecko -->|exposes| Device
     Gecko -->|exposes discovered or connected| Camera[Cameras]
     Gecko -->|manages local| Line[Lines]
     Line -->|executes in| Process[Dedicated Line process]

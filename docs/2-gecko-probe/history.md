@@ -4,6 +4,62 @@ The active rules are in the [model](model.md); decision scope and status are in 
 
 Earlier entries use the current Probe terminology for diagnostic tasks; the original name was Axis / Axes. Dates and decision scope are preserved. The distinction from Capability was accepted on October 28, 2026, as recorded below.
 
+## 2026-12-04: Automatic Reconnaissance as the Main Scenario
+
+**ID:** parts of B1, B2, and D2. **Status:** partially accepted at the model level; missing-data resolution remains a working hypothesis for U2.
+
+**Question:** should the main scenario require the client to orchestrate Probes, and does choosing automatic Reconnaissance for that scenario restrict who may request a Probe explicitly?
+
+**Significant alternatives:** require direct Probe invocation in the main client flow; restrict direct calls to developer tooling when the main flow is automatic; or use automatic work as the design lens while keeping a general addressable Probe contract.
+
+**Choice:** the [main scenario](scenario.md#scenario-flow) shows a client obtaining useful facts and Probe results by observation while Reconnaissance selects and starts work. This is a design lens and usability goal, not a client restriction. Explicit invocation and management remain part of Gecko's public Probe contract under the same run semantics; [the variant](scenario.md#variant-explicit-probe-control) uses developer tooling as an example rather than a separate class of operation. The active wording is in [model §3.4](model.md#34-preliminary-probes-and-check-chains).
+
+**Reason:** automatic reconnaissance should reduce discovery and configuration work without coupling the Probe mechanism to one caller type or requiring every use to pass through Reconnaissance Policy. Explicit checks are useful for diagnostics, focused inputs, and repeatable tests.
+
+**Working hypothesis:** a Strategy can report missing fact requirements to Reconnaissance Policy, which may choose a Probe able to supply them and re-evaluate applicability. Missing Primitives are a different implementation limitation. Requirements refer to data rather than mandatory completion of named Probe runs. The response form and automatic selection limits are not accepted yet.
+
+**Affected documents:** model document revision 0.27, scenario, D2 plan, Mesh / App model and requirements on lower levels, and development cycle log. Earlier records of direct client invocation remain compatible with the addressable Probe contract; direct invocation is simply outside the chosen main scenario.
+
+**Open questions:** initial and later automatic triggers, safe selection and load limits, missing-data responses, how an explicit request interacts with automatic work, the eventual access policy, and Operation acceptance or report representation for unmet requirements.
+
+**Hypothesis and validation:** at U2, start preliminary and subsequent runs without a client Probe call, connect a late client to observe their partial and final results, and use the same Probe/run contract for an explicit request, lost-response retry, cancellation, and a new request after changed conditions.
+
+## 2026-12-04: Reconnaissance Owns Cross-Probe Policy
+
+**ID:** parts of A2, A3, and B1. **Status:** partially accepted at the model level.
+
+**Question:** does the policy that selects and starts Probe runs belong to Gecko itself or to a separately developed and versioned domain subsystem above Probes?
+
+**Significant alternatives:** keep Probe selection and its versioning inside the Gecko runtime; recognize a logical grouping without an independent contract; or establish separately developed and versioned Reconnaissance above Probes with its own Reconnaissance Policy.
+
+**Choice:** Reconnaissance is the separately developed and versioned domain subsystem above Probes. Reconnaissance Policy is its decision logic for selecting initial and subsequent Probe runs; Reconnaissance initiates the selected runs. The Gecko runtime depends on a compatible Reconnaissance contract, exposes it through its instance namespace and API, and provides runtime integration. Probe Strategy remains inside an individual Probe run and selects Primitives, not other Probes. The active rule is in [model §3](model.md#3-reconnaissance-and-probe-model).
+
+**Reason:** selecting work across Probes is reconnaissance behavior, distinct from Gecko's runtime and API responsibilities and from the steps inside a Probe. Its contract can evolve and be released independently while Gecko declares compatibility. This gives the hierarchy Reconnaissance → Probe → Strategy → Primitive without requiring another process or changing the common Operation lifecycle.
+
+**Affected documents:** model document revision 0.26, scenario, D2 plan, Mesh / App model, concept map, Operation references, and development cycle log. Earlier references to “Gecko policy” retain the terminology used at their original decision date; this choice refines ownership without changing the rule that Probes do not invoke each other.
+
+**Open questions:** Reconnaissance version scheme and Gecko compatibility declaration; Policy rule form, initial selection, applicability, limits, run relationships, and cycle protection (B1); fact publication and retention (C1–C4); Gecko integration, executor and adapter responsibilities (A3/E2); deployment and package layout. Independent versioning does not require a separate process, service, or repository, and Reconnaissance remains a domain subsystem rather than a foundational module.
+
+**Hypothesis and validation:** at U2, integrate a compatible Reconnaissance version with the Gecko runtime, start an initial Probe after Gecko startup, use a partial finding to select and initiate a subsequent Probe through Reconnaissance Policy, and verify that Gecko exposes both runs and their results through its instance API. This is a model decision without implementation evidence.
+
+## 2026-12-03: Probe Strategy and Primitive
+
+**ID:** parts of A2 and A3; the Camera Probe supplies an E1 example. **Status:** partially accepted at the model level.
+
+**Question:** how does one client-addressable Probe implement different input forms and compose concrete diagnostic work without exposing each small check as another Probe?
+
+**Significant alternatives:** make each small check a separate Probe; treat a Probe as one opaque implementation for every input; or distinguish the public Probe contract from input-selected Strategies and their Primitives.
+
+**Choice:** Probe is the top-level client-addressable contract. Probe Strategy is its internal implementation for a supported form of Check Input and organizes Probe Primitives. Probe Primitive is a concrete diagnostic step, atomic from the Strategy's perspective, that can contribute findings and be reused by Strategies. The Strategy's steps remain within one Probe run and do not receive separate Probe or Operation run identities. The active rule is in [model §3.1](model.md#31-purpose-and-invocation-form).
+
+**Reason:** general camera search, scoped search, and an address check remain forms of one Probe, while their execution can share a concrete address-check step. Separating contract, Strategy, and Primitive explains this reuse and preserves the existing boundary: Gecko policy starts other Probes; a Strategy organizes its own steps.
+
+**Affected documents:** model 0.24, Camera scenario, D2 plan, and development cycle log.
+
+**Open questions:** exact mapping from input forms to Strategies; Strategy identity, version, binding, and compatibility; Primitive reuse and evidence references; internal failure, cancellation, progress, and resource handling; which Primitive findings become independently available Facts. A Primitive need not be transactional or produce exactly one finding.
+
+**Hypothesis and validation:** at U2, run the Camera Probe with no input, a Search Scope, and a specific address; verify that search and focused Strategies can reuse an address-check Primitive while the client observes one Probe run per invocation, including partial findings and one `operation.id`. No implementation or experiment confirms this yet.
+
 ## 2026-11-28: One Camera Probe With Three Input Forms
 
 **ID:** parts of A2, D1, and E1. **Status:** partially accepted at the model level.
