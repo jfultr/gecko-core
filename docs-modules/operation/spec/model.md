@@ -48,7 +48,7 @@ Operation is not responsible for:
 - isolating untrusted executor code or securing the executor's own domain logic;
 - making Zenoh an irreplaceable part of the internal core.
 
-An executor defines the domain action and submits progress, partial results, and execution outcomes through the Executor API. Core validates transitions, records the accepted state, and assigns `sequence` to full report snapshots; domain facts remain the executor's responsibility. The authority and numbering rules are defined in [§6](#6-snapshots-and-core-authority). A consumer decides what to do with the result. For example, a Probe publishes findings through Operation, while Reconnaissance Policy decides which checks to start next.
+An executor defines the domain action and submits progress, partial results, and execution outcomes through the Executor API. Core validates transitions, records the accepted state, and assigns `sequence` to full report snapshots; interpretation and publication of domain information remain the consumer's responsibility. The authority and numbering rules are defined in [§6](#6-snapshots-and-core-authority). A consumer decides what to do with the result. For example, a Probe reports its domain result through Operation, while Reconnaissance derives public subject information and its Policy decides which checks to start next.
 
 ## 3. Intended module parts
 

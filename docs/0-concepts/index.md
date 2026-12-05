@@ -130,8 +130,10 @@ flowchart TB
     Gecko -->|advertises| Capability[Capabilities]
     Gecko -->|depends on and exposes| Reconnaissance[Reconnaissance]
     Reconnaissance -->|offers available| Probe[Probes]
-    Probe -->|runs produce| Facts[Environment facts]
-    Facts -.->|evidence for availability of| Capability
+    Probe -->|runs report| Reports[Probe results]
+    Reports -.->|supply subject updates to| Reconnaissance
+    Reconnaissance -->|exposes typed| Records[Subject Records]
+    Records -.->|evidence for availability of| Capability
     Reconnaissance -->|discovers| Device[Devices]
     Gecko -->|exposes| Device
     Gecko -->|exposes discovered or connected| Camera[Cameras]

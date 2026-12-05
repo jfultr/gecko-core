@@ -4,9 +4,65 @@ The active rules are in the [model](model.md); decision scope and status are in 
 
 Earlier entries use the current Probe terminology for diagnostic tasks; the original name was Axis / Axes. Dates and decision scope are preserved. The distinction from Capability was accepted on October 28, 2026, as recorded below.
 
+## 2026-12-05: Primitive Facts and Public Subject Information
+
+**ID:** parts of A2, A3, B1, C1–C4, and E1. **Status:** the Fact terminology correction and Subject Record name are accepted at the model level; the record shape is a working model with schema and persistence decisions open.
+
+**Question:** do Primitive results, run-report findings, independently published Facts, and public environment data require distinct domain entities, or did those names describe the same data at different stages?
+
+**Significant alternatives:** keep `Fact` as a separately published assertion promoted from a `Finding`; require a universal typed outcome with observations from every Primitive; or use `Fact` for the concrete result of a Primitive and let Strategy interpret it in the Probe context.
+
+**Choice:** `Fact` names the concrete result of a Primitive. A completed check of an address may return the address and timeout as a Fact; the Strategy knows why it called that Primitive and assigns the domain meaning. A Primitive needs a concrete result shape adequate to distinguish completed checks from failure and cancellation, but no universal typed outcome wrapper or `Camera` type. There is no required `Observation` or `Finding` entity and no Fact-to-Finding promotion stage. Strategy composes domain results and possible typed subject updates; Probe publishes its run report. **Subject Record** is the accepted name for Reconnaissance's typed public information about a subject, derived from Probe results. A timeout Fact in a search may remain transient, with no public Camera record or individual historical entry. Operation continues to provide the Probe run/report lifecycle, not Subject Record ownership. The active rules are in [model §3.1–3.4](model.md#31-purpose-and-invocation-form).
+
+**Reason:** the earlier use of `Fact` for an independently published entity collided with its use for a Primitive's concrete output. The extra `Observation` and `Finding` layers did not add a necessary responsibility. A run report still exists with zero Facts because it records the attempt and outcome. Public subject records can group Camera, Device, or driver information and apply type-specific freshness rules without retaining every raw Fact.
+
+**Superseded interpretation:** the November 8 decision below treated Fact as independently accessible apart from a report; subsequent December 4 wording made Primitive observations distinct from Facts. Those entity and promotion claims are superseded. The accepted distinctions between a run's Check Input and the subject of its resulting data, between run report and public reusable information, and between missing and negative information remain.
+
+**Affected documents:** model document revision 0.30, scenario, D2 plan, Mesh / App requirements and model, concept map, Operation domain example, and development cycle log.
+
+**Open questions:** exact Primitive result shapes and cardinality; Strategy result and Subject Record update schemas; Subject Record identity, type set, provenance, field-level freshness, and update authority; whether a storage subscriber persists and restores records, and how restored data is marked until revalidated. The working public shape does not mandate a storage or publication mechanism.
+
+**Validation:** at U2, return a timeout Fact from an address-check Primitive, use it transiently in a scoped Camera search without a per-address public record, and report a focused address check with zero public subject updates. Publish typed records from successful checks and verify that their subjects and provenance remain distinct from each run's Check Input.
+
+## 2026-12-04: Primitive Outcomes and Address-Check Retention
+
+**ID:** parts of A2, C1, C4, and E1. **Status:** accepted at the model level; concrete result schemas and retention limits remain open.
+
+**Question:** must one Primitive invocation yield one Fact, and should unanswered candidate addresses in a search become retained negative Facts or individual historical records?
+
+**Significant alternatives:** require one Fact per Primitive call; return a bare `null` when nothing is found; retain every unsuccessful candidate address; or return a typed internal outcome and promote observations selectively.
+
+**Choice:** one Primitive invocation has one typed internal outcome with zero or more observations. A no-observation outcome, such as an address timeout, remains distinguishable from execution error or cancellation. A Primitive does not publish Facts directly. An unanswered candidate address within a search produces no Fact, separate Probe/Operation run, or individual historical record. A search Strategy may expose bounded aggregate diagnostics. A directly invoked focused Camera Probe still has its own Operation run and report; detailed report retention remains separate from the minimum accepted-request record. The active rules are in [model §3.1](model.md#31-purpose-and-invocation-form), [§3.2](model.md#32-data-blockers-and-reports), and [§3.7](model.md#37-limited-reconnaissance-in-100).
+
+**Reason:** atomicity of a diagnostic step does not prescribe how many observations it returns. A typed no-observation outcome preserves the reason without asserting that a camera is absent. Avoiding per-candidate Facts and records prevents address scans from filling the fact store and history with transient failures. The accepted Operation retry record for an explicitly invoked run remains a separate contract.
+
+**Affected documents:** model document revision 0.29, scenario, D2 plan, and development cycle log. This decision does not settle promotion of other findings to Facts or detailed report retention periods.
+
+**Open questions:** concrete Primitive outcome schema and reason codes, aggregation and diagnostic size limits, promotion criteria for positive or informative negative observations, detailed report retention, and accounting growth for repeated direct Probe runs.
+
+**Validation:** at U2, run a scoped camera search over many unanswered addresses and a few responsive ones; confirm bounded diagnostics, no per-candidate Fact or Operation run, and partial findings where useful. Invoke a focused address check directly and confirm its report and minimum request record remain distinct.
+
+## 2026-12-04: Strategy Selection and Unmet Requirements
+
+**ID:** parts of A2, B1, B2, and C2. **Status:** accepted at the model level, with contract details and validation open.
+
+**Question:** how is a Strategy selected, and how does it communicate missing Facts or Primitives without turning cross-Probe relationships into hard dependencies on named predecessor runs?
+
+**Significant alternatives:** select a Strategy according to currently available Facts; make each Strategy depend on completion of named Probes; or select by Check Input and describe unmet data requirements independently of their producers. An accepted run could wait for another Probe or end and allow a later new run.
+
+**Choice:** the initial Probe contract selects one Strategy unambiguously from a normalized Check Input; several input forms may select the same Strategy. The Strategy distinguishes readiness, missing or unusable Facts, and unavailable Primitives. A Fact requirement names the needed information, subject, and applicability or freshness conditions, not a predecessor Probe. A negative Fact and a stale Fact remain distinguishable from a missing Fact. Reconnaissance Policy may obtain known prerequisites before starting the dependent Probe. If an accepted run cannot complete because it discovers an unmet Fact requirement, it reports a blocker and partial results, then ends. Policy may start a producer and later create a new dependent run. An explicit caller uses the same mechanism. The active rules are in [model §3.1](model.md#31-purpose-and-invocation-form) and [§3.4](model.md#34-preliminary-probes-and-check-chains).
+
+**Reason:** input-based selection keeps the Probe contract predictable; data requirements let Policy find a suitable producer without coupling one Probe to another's identity. Ending an accepted run avoids an implicit waiting state or resumption of an old Operation. A missing Primitive requires an implementation response rather than another discovery chain.
+
+**Affected documents:** model document revision 0.28, [scenario variant](scenario.md#variant-strategy-needs-subject-information), D2 plan, and development cycle log. The working hypothesis in the entry below is refined by this decision.
+
+**Open questions:** normalized input and requirement schemas, declaration versus runtime discovery of prerequisites, exact report and terminal outcome mapping, producer selection, causal links, admission and cycle limits, unavailable Primitive handling, and future alternative Strategy selection.
+
+**Validation:** at U2, select a Strategy for each Camera input form and a backend check for a GPU; exercise a prerequisite known before Start, one discovered during a run, a negative or stale Fact, and an unavailable Primitive. Confirm that a blocked accepted run ends, preserves partial findings, and any later attempt has a new `operation.id`; repeat with an explicit caller.
+
 ## 2026-12-04: Automatic Reconnaissance as the Main Scenario
 
-**ID:** parts of B1, B2, and D2. **Status:** partially accepted at the model level; missing-data resolution remains a working hypothesis for U2.
+**ID:** parts of B1, B2, and D2. **Status:** partially accepted at the model level; the missing-data hypothesis recorded here was refined by the decision above.
 
 **Question:** should the main scenario require the client to orchestrate Probes, and does choosing automatic Reconnaissance for that scenario restrict who may request a Probe explicitly?
 
