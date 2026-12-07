@@ -2,7 +2,7 @@
 
 Document version 0.52 · November 1, 2026
 
-[Glossary](../0-concepts/index.md) · [Goal and development cycle](../0-concepts/index.md#12-development-cycle) · [Plan progress](../development-cycle.md) · [Gecko / Probe](../2-gecko-probe/model.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
+[Glossary](../0-concepts/index.md) · [Goal and development cycle](../0-concepts/index.md#12-development-cycle) · [Plan progress](../development-cycle.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
 
 ## 1. Purpose, Boundaries, and Status
 
@@ -26,7 +26,7 @@ In each topic subsection, 1.0.0 defines local-model obligations, while 2.0.0 and
 
 **Mesh is a decentralized system for exchanging facts and capabilities among Gecko instances.** A single main Gecko is not a mandatory part of the general model.
 
-**1.0.0.** Implement a minimum declaration namespace and API for one Gecko. It exposes identity, state, Capabilities, available Probes and their results, Devices, Cameras, and supported processing and service implementations. A client obtains published state and observes updates through the accepted Zenoh pub/sub infrastructure. Identities and declaration ownership by Gecko are preserved so future expansion does not require redefining local entities. One Gecko operates independently of others being present.
+**1.0.0.** Implement a minimum declaration namespace and API for one Gecko. It exposes identity, state, Capabilities, available Inspections and their results, Devices, Cameras, and supported processing and service implementations. A client obtains published state and observes updates through the accepted Zenoh pub/sub infrastructure. Identities and declaration ownership by Gecko are preserved so future expansion does not require redefining local entities. One Gecko operates independently of others being present.
 
 **2.0.0 — direction.** Declaration exchange among Gecko instances, a shared picture of available capabilities, and its use for distributed Apps.
 
@@ -36,7 +36,7 @@ In each topic subsection, 1.0.0 defines local-model obligations, while 2.0.0 and
 
 **1.0.0.** Hardware presence, an available implementation, current resources, and execution readiness are distinct pieces of information. Unknown or incomplete information differs from a negative check result. A resource reference contains **Gecko + resource**; even the local version preserves a resource's association with a particular Gecko.
 
-Gecko is the runtime that depends on a compatible, separately versioned Reconnaissance subsystem for typed public Subject Records and measurements. Reconnaissance owns Probe selection through Reconnaissance Policy; Gecko provides the instance API and runtime integration. A Probe is a separately addressable diagnostic task; a Device, Camera, implementation, or connection is its subject. A Capability describes an execution possibility in that Gecko's environment under stated conditions. Probe results and Subject Records can support or refute its availability; available Probes and advertised Capabilities are distinct. Their relationship is defined in [Gecko / Probe §2.1](../2-gecko-probe/model.md#21-capability-and-probe). An individual Probe run has its own identity, parameters, progress, results, and blockers. The main client scenario observes automatic Reconnaissance without a Probe call; a caller, including developer tooling, can invoke a check directly through Gecko's API without an App. A new direct request performs the check again; retrying an accepted request with its previous `request_id` returns the previous operation (§8.2).
+Gecko is the runtime that depends on a compatible, separately versioned Inventory subsystem for typed inputs, public Subject Records, and measurements. Reconnaissance within Inventory owns Inspection selection through its Policy and is the only writer of Subject Records; Gecko provides the instance API and runtime integration. An Inspection is a separately addressable diagnostic task; a Device, Camera source, implementation, or connection can be its subject. A Capability describes an execution possibility in that Gecko's environment under stated conditions. Inspection results and Subject Records can support or refute its availability; available Inspections and advertised Capabilities are distinct. Their relationship is defined in [Gecko / Inventory §2.1](../2-gecko-inventory/model.md#21-capability-and-inspection). An individual Inspection run has its own identity, parameters, progress, results, and blockers. The main client scenario observes automatic Reconnaissance without an Inspection call; a caller, including developer tooling, can invoke a check directly through Gecko's API without an App. A new direct request performs the check again; retrying an accepted request with its previous `request_id` returns the previous operation (§8.2).
 
 | Information group | Local planning need |
 |---|---|
@@ -45,19 +45,19 @@ Gecko is the runtime that depends on a compatible, separately versioned Reconnai
 | Measured characteristics | Supported compute test and access check data |
 | Tested load options | Results for a particular load under stated conditions |
 
-A measurement is associated with its subject and check run, conditions, success criterion, and freshness. Separately tested loads are not considered tested together. Results do not reserve resources or guarantee suitability of an arbitrary composition. The concrete minimum check set and contracts are refined in Gecko / Probe; no universal additive Point cost is introduced.
+A measurement is associated with its subject and check run, conditions, success criterion, and freshness. Separately tested loads are not considered tested together. Results do not reserve resources or guarantee suitability of an arbitrary composition. The concrete minimum check set and contracts are refined in Gecko / Inventory; no universal additive Point cost is introduced.
 
 **2.0.0 — direction.** Comparing facts from different Gecko instances and checking paths between nodes. Declarations of one physical Camera by different Gecko instances may remain different access paths; global resource identification is not mandatory.
 
 **3.0.0 — direction.** Updated facts as grounds for assessing whether App restructuring is needed; freshness and consequences of changed conditions are refined through operational experience.
 
-### 2.3. Discovery and Probe Work
+### 2.3. Discovery and Inspection Work
 
-**1.0.0.** After Gecko starts, Reconnaissance may start preliminary Probes; their results may lead to subsequent checks under Reconnaissance Policy. Discovered Devices and other public subject information become available as they arrive. Progress and report publications belong to particular runs. Gecko state lets a client understand whether Probe work is currently in progress; its absence does not mean every possible condition has been checked or the environment is ready for the selected App.
+**1.0.0.** After Gecko starts, Reconnaissance may start preliminary Inspections; their results may lead to subsequent checks under Reconnaissance Policy. Verified and accepted Devices and other Subject Records become available as they arrive. Progress and report publications belong to particular runs. Gecko state lets a client understand whether Inspection work is currently in progress; its absence does not mean every possible condition has been checked or the environment is ready for the selected App.
 
-A client can connect during or after preliminary checks, obtain public subject information already available, and observe new results without directly invoking or managing Probes. This observation path does not restrict explicit Probe requests: a caller can request a specific Probe through Gecko's API, as developer tooling does for diagnostics. Blockers, errors, and uncertainty remain visible; a run ending with a blocker does not mean Probe work is still in progress. Init and Postinit describe discovery but do not prescribe mandatory completion of all checks, a list of every preliminary Probe, or admission conditions for Build and Activation. The selected composition needs sufficient applicable information, followed by a separate current readiness confirmation before Activation.
+A client can connect during or after preliminary checks, obtain public subject information already available, and observe new results without directly invoking or managing Inspections. This observation path does not restrict explicit Inspection requests: a caller can request a specific Inspection through Gecko's API, as developer tooling does for diagnostics. Blockers, errors, and uncertainty remain visible; a run ending with a blocker does not mean Inspection work is still in progress. Init and Postinit describe discovery but do not prescribe mandatory completion of all checks, a list of every preliminary Inspection, or admission conditions for Build and Activation. The selected composition needs sufficient applicable information, followed by a separate current readiness confirmation before Activation.
 
-**2.0.0 — direction.** Comparing current Probe work and available subject information for a selected Gecko set. Unavailable participants must remain visible; available information can be used independently.
+**2.0.0 — direction.** Comparing current Inspection work and available subject information for a selected Gecko set. Unavailable participants must remain visible; available information can be used independently.
 
 **3.0.0 — direction.** Revising the participant set and running new checks without resetting applicable results already obtained. A node's arrival must not automatically make previous facts false.
 
@@ -163,7 +163,7 @@ When Gecko is unavailable, new changes through it are impossible. Execution inde
 
 **1.0.0.** Capabilities, checks, operations, and results have the same meaning for a person, agent, or program. Gecko exposes Lines, Points, Edges, Anchors, Blocks, and supported actions. Changes expose required stops or restarts and affected consumers of a shared provider. Rights do not follow from having a View or agent client.
 
-A caller can invoke a Probe directly without an App; developer tooling is one example. The main client scenario uses automatic Reconnaissance results. Progress, blockers, and recommendations are available structurally. Domain data is accessible through participant contracts separately from operation reports. A minimum result representation uses the same data; learning the entire execution structure must not be a prerequisite for the first experiment.
+A caller can invoke an Inspection directly without an App; developer tooling is one example. The main client scenario uses automatic Reconnaissance results. Progress, blockers, and recommendations are available structurally. Domain data is accessible through participant contracts separately from operation reports. A minimum result representation uses the same data; learning the entire execution structure must not be a prerequisite for the first experiment.
 
 **2.0.0 — direction.** The common contract extends to distributed composition checks and management.
 
@@ -183,7 +183,7 @@ Reconcile the minimum candidate and revision schema with lower layers and record
 
 ### 5.2. Placement Options and Connection Checks
 
-**1.0.0.** A Placement Option describes a possible local placement of a Line or managed provider with Device and dependency bindings. It is not a created participant, reservation, or readiness guarantee. Selection relies on Probe results and domain checks of the selected configuration.
+**1.0.0.** A Placement Option describes a possible local placement of a Line or managed provider with Device and dependency bindings. It is not a created participant, reservation, or readiness guarantee. Selection relies on Inspection results and domain checks of the selected configuration.
 
 Lower layers validate supported connections and combined-load options. No universal numeric Point cost, additive consumption model, or general placement optimizer is introduced. A user or agent can arrange composite local checks; temporary actions and cleanup need explicit domain contracts.
 
@@ -305,7 +305,7 @@ Stop is not cancellation of a particular Operation and does not start overall cl
 
 **1.0.0.** End-to-end validation must follow inputs and local capabilities through composition, preparation, and Activation to an observable result, then change, revalidation, stop, and cleanup. The reference scenario processes a file or Camera using built-in Points, local Devices, and supported dependencies. Multiple local Lines and a shared Block test composition and ownership boundaries when their contracts are ready.
 
-Validation includes a preparation blocker, partial results, safe request retries, restart, client disconnection, and processing independence from a View. Concrete implementations and acceptance criteria are refined when returning to this level under [plan R1–R8](../development-cycle.md). The current downward pass proceeds to Gecko / Probe without first closing that list.
+Validation includes a preparation blocker, partial results, safe request retries, restart, client disconnection, and processing independence from a View. Concrete implementations and acceptance criteria are refined when returning to this level under [plan R1–R8](../development-cycle.md). The current downward pass proceeds to Gecko / Inventory without first closing that list.
 
 **2.0.0 — direction.** Scenarios with multiple Gecko instances, distributed dependencies, and explicit composition changes when connectivity or participants fail.
 

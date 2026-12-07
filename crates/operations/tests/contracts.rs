@@ -428,7 +428,7 @@ fn blockers_and_partial_results_are_independent_of_state() {
         report.limitations.push("only first frame checked".into());
         report.result = Value::Map([("frames".to_string(), Value::Integer(1))].into());
         report.progress = Some(Progress {
-            stage: "probe".into(),
+            stage: "inspection".into(),
             message: "partial".into(),
             ..Default::default()
         });

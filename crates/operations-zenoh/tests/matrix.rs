@@ -514,10 +514,10 @@ fn p3_follow_survives_a_lagged_stream_and_ends_on_the_core_snapshot() {
 fn p3_p5_attach_racing_the_final_publication_never_loses_it() {
     const ROUNDS: u32 = 40;
     let rig = rig(None, Duration::from_secs(5));
-    let probe = rig.start("round trip");
+    let started = rig.start("round trip");
     let measured = Instant::now();
     for _ in 0..10 {
-        rig.report(probe.id);
+        rig.report(started.id);
     }
     let round_trip = measured.elapsed() / 10;
 

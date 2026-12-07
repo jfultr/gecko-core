@@ -12,7 +12,7 @@ The accepted rules below are model-level decisions, not implementation evidence.
 
 A request expresses intent, an Operation identifies one execution, and a report exposes its available progress and outcome. Acceptance does not promise success. Domain decisions authorizing actions are separate from these concepts.
 
-Operation is an independent execution core for requests whose results may not be available at call time. It provides the same mechanics for Probe diagnostics, App preparation and modification, and future domain actions without incorporating their domain logic.
+Operation is an independent execution core for requests whose results may not be available at call time. It provides the same mechanics for Inspection diagnostics, App preparation and modification, and future domain actions without incorporating their domain logic.
 
 The module must allow a caller to:
 
@@ -41,14 +41,14 @@ Operation is responsible for:
 
 Operation is not responsible for:
 
-- selecting the next Probe or defining the reconnaissance strategy;
+- selecting the next Inspection or defining the reconnaissance strategy;
 - evaluating domain readiness of an App, constructing Build, or making Planner decisions;
 - defining the meaning of inputs, results, blockers, artifacts, or acquired resources of a domain action;
 - automatically rolling back, cleaning up, or resuming arbitrary domain actions;
 - isolating untrusted executor code or securing the executor's own domain logic;
 - making Zenoh an irreplaceable part of the internal core.
 
-An executor defines the domain action and submits progress, partial results, and execution outcomes through the Executor API. Core validates transitions, records the accepted state, and assigns `sequence` to full report snapshots; interpretation and publication of domain information remain the consumer's responsibility. The authority and numbering rules are defined in [§6](#6-snapshots-and-core-authority). A consumer decides what to do with the result. For example, a Probe reports its domain result through Operation, while Reconnaissance derives public subject information and its Policy decides which checks to start next.
+An executor defines the domain action and submits progress, partial results, and execution outcomes through the Executor API. Core validates transitions, records the accepted state, and assigns `sequence` to full report snapshots; interpretation and publication of domain information remain the consumer's responsibility. The authority and numbering rules are defined in [§6](#6-snapshots-and-core-authority). A consumer decides what to do with the result. For example, an Inspection reports its domain result through Operation, while Reconnaissance derives public subject information and its Policy decides which checks to start next.
 
 ## 3. Intended module parts
 
@@ -150,11 +150,11 @@ A report belongs to a particular operation and participant. Several messages can
 | `limitations` | Known limitations and boundaries of the result obtained |
 | `explanation` | Substantive explanation of completed work, outcome reasons, and significant context for a person or agent |
 | `next_actions` | List of objects with `code`, `message`, `subject`, `instructions`, and optional `request`; recommendations remain separate from performed actions |
-| `evidence` | Supporting measurements, Probe results, diagnostic data, and artifacts |
+| `evidence` | Supporting measurements, Inspection results, diagnostic data, and artifacts |
 | `children` | Relationships to nested operations and participant reports of a composite operation |
 | `details` | Domain information specific to the operation or layer |
 
-Populate applicable report parts. The common core does not require a diagnostic Probe to have an App, create resources, or apply a decision. Significant errors and blockers must be structured; domain details must not be the only place to discover the overall operation outcome.
+Populate applicable report parts. The common core does not require a diagnostic Inspection to have an App, create resources, or apply a decision. Significant errors and blockers must be structured; domain details must not be the only place to discover the overall operation outcome.
 
 `acquired_resources` belongs to specific preparation and supports selective or overall explicit domain cleanup. Release results appear separately in `result`: a list of previously acquired resources does not itself confirm cleanup. Using shared or preexisting resources does not mean exclusive ownership. Domain layers define record structures, use/acquisition distinctions, and local release operations. Reporting readiness does not itself imply new resource acquisition.
 
@@ -168,7 +168,7 @@ Populate applicable report parts. The common core does not require a diagnostic 
 | `instructions` | Detailed execution instructions and conditions for a person or agent |
 | `request` | Optional prepared API request description when the action is available through Gecko |
 
-For example, installing a missing driver can be described as instructions for an agent using OS tools, without `request`. A subsequent Probe check may contain a prepared Gecko request description. Concrete `request` schemas, API parameters, and condition forms are refined separately.
+For example, installing a missing driver can be described as instructions for an agent using OS tools, without `request`. A subsequent Inspection check may contain a prepared Gecko request description. Concrete `request` schemas, API parameters, and condition forms are refined separately.
 
 A proposed action is not an accepted decision, issued command, or execution confirmation. Execution requires a separate call to the relevant tools or API. Starting a new action through Operation Protocol creates a new `request_id` and, on acceptance, a new `operation.id`. Redelivery of one already sent request preserves its `request_id` under duplicate-execution protection rules. External-tool instructions do not themselves create a Gecko operation.
 
@@ -182,7 +182,7 @@ A proposed action is not an accepted decision, issued command, or execution conf
 | `evidence` | Supporting data or diagnostic and related-report references |
 | `next_actions` | Possible remedies and their execution conditions |
 
-For example, a Probe reports a missing NVIDIA driver blocker, attaches diagnostics, and instructs an agent to install the driver and then explicitly start a new check. Recommendations themselves neither authorize nor perform remediation; actual actions appear in corresponding reports.
+For example, an Inspection reports a missing NVIDIA driver blocker, attaches diagnostics, and instructs an agent to install the driver and then explicitly start a new check. Recommendations themselves neither authorize nor perform remediation; actual actions appear in corresponding reports.
 
 Multiple blockers remain separate list entries. Their subjects may differ from the report's overall `subject`: an Activation report can expose a particular participant's problem. Blocker evidence and recommendations detail the report's common `evidence` and `next_actions` fields without requiring large materials to be copied. Proposed action structure is defined above; exact reference formats, domain identifiers, and API requests remain to be refined. A blocker does not substitute for `state`: a readiness request can successfully return `not_ready` with a reason.
 
@@ -266,7 +266,7 @@ Request and response formats, concrete safe interruption points, and acknowledgm
 
 **Accepted for the local Gecko target: a new run after an external fix.** If execution cannot continue due to a blocker and requires an external action, the current attempt ends with a report of the blocker and actual results, including partial ones. It does not remain an execution waiting to resume. After a fix, a user or agent explicitly creates a new run with a new identity; no automatic continuation or retry occurs. No universal resume-from-saved-step mechanism is introduced for the local Gecko target.
 
-A new run does not imply automatic cleanup of earlier preparation. Use of existing state follows the domain contract; an explicit Probe check executes again. A blocker in data does not always mean the operation itself failed: a readiness request can successfully return `not_ready`. This rule concerns ending an attempt requiring an external fix to continue, without conflating `state` and domain results.
+A new run does not imply automatic cleanup of earlier preparation. Use of existing state follows the domain contract; an explicit Inspection check executes again. A blocker in data does not always mean the operation itself failed: a readiness request can successfully return `not_ready`. This rule concerns ending an attempt requiring an external fix to continue, without conflating `state` and domain results.
 
 The rule does not permit blindly repeating an action with an unknown result: after partial decision application or a lost response, first establish available actual state. Conditions for a safe new request in such cases remain open.
 
@@ -288,7 +288,7 @@ Participant reports for particular preparation calls or other operations may rem
 
 This protects against duplicate operation creation on retries rather than promising atomic domain actions. Concrete persistence and reload mechanisms, request-content comparison, and concurrent retry handling are defined during integration. They must uphold previous-operation retrieval and changed-content conflict rules. Concurrent retries of one request must not create several executions. Concrete report retention periods follow a separate policy; report unavailability is defined below and snapshot numbering in [§6](#6-snapshots-and-core-authority).
 
-**Accepted: detailed reports and artifacts may be deleted under a separate retention policy.** Indefinite availability of full Operation Reports, diagnostic data, and files is not required. Their retention policy is separate from accepted request records, including standalone diagnostic Probe operations. Deleting a report or artifact does not itself delete the `request_id` to `operation.id` association or permit re-execution.
+**Accepted: detailed reports and artifacts may be deleted under a separate retention policy.** Indefinite availability of full Operation Reports, diagnostic data, and files is not required. Their retention policy is separate from accepted request records, including standalone diagnostic Inspection operations. Deleting a report or artifact does not itself delete the `request_id` to `operation.id` association or permit re-execution.
 
 With preserved records, retrying the original request returns the previous `operation.id` and explicitly states that its report is no longer available; no check or other action automatically runs again. An intentional new execution uses a new request. Domain admission requirements continue to apply independently of retained operation records. Concrete report and artifact retention periods and deletion mechanisms are defined during implementation; they do not change retry protection or snapshot numbering preservation semantics.
 
@@ -339,7 +339,7 @@ Additional common contract checks:
 - Partial results and structured blockers remain meaningful independently of execution outcome.
 - Authorization, audit, and resource-limit checks satisfy the [security gate](security.md#security-gate-for-100).
 
-Domain integration checks (App deletion, readiness, Activation, Stop, shared-resource cleanup, and Probe fact freshness) belong to the consuming contracts. These tests do not establish a queue, cancellation ownership graph, or complete crash-consistency mechanism in advance.
+Domain integration checks (App deletion, readiness, Activation, Stop, shared-resource cleanup, and Inspection fact freshness) belong to the consuming contracts. These tests do not establish a queue, cancellation ownership graph, or complete crash-consistency mechanism in advance.
 
 ## 11. Versioning
 

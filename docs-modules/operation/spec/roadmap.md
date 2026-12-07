@@ -15,10 +15,10 @@ This roadmap orders verifiable results. A version represents a result only when 
 | `0.3.0` | Durable accounting | Storage API, persistence before side effects, retry after a lost response and restart, cancellation accounting and recovery, and explicit `unknown` |
 | `0.4.0` | Integration boundaries | Refine and stabilize Client, Executor, Storage, and Transport APIs and the existing Zenoh adapter against shared contract tests, including read/subscription reconciliation. |
 | `0.5.0` | Access and load control | Production identity and authorization path, persisted audit, quotas, and protection against primary resource-exhaustion scenarios. Trusted caller context and authorization hooks already exist in the first API. |
-| `0.6.0` | First domain integration | One Probe runs through the module without reconnaissance concepts leaking into Core |
+| `0.6.0` | First domain integration | One Inspection runs through the module without reconnaissance concepts leaking into Core |
 | `0.7.0` | Second domain integration | One App operation uses the same module; validate parent/link/ownership/cancellation scope only where a real scenario requires it. |
 | `0.8.0` | Failure hardening | Fault injection, crash points, concurrent retries, recovery, and load boundaries |
-| `0.9.0` | Stable-contract candidate | Frozen schemas and APIs, storage migrations, compatibility suite, and integration tests for Probe and an App operation |
+| `0.9.0` | Stable-contract candidate | Frozen schemas and APIs, storage migrations, compatibility suite, and integration tests for Inspection and an App operation |
 | `1.0.0` | Stable foundational module | Compatibility, recovery, operations, and security criteria are met; guarantees and limitations are published |
 | `1.x` | Compatible extensions | Add operation types and client conveniences without weakening the stable lifecycle, identity, or recovery guarantees. |
 | `2.0.0` | Distributed-operation direction | Explore coordination across Gecko instances when a distributed App needs it; define identity, authority, and recovery guarantees from real scenarios before approving scope. |

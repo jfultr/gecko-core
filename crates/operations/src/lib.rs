@@ -4,7 +4,7 @@
 //! Observe inputs and outcomes, full reports), UUIDv4 identities, request
 //! validation and retry comparison, the authorization hook with decision
 //! records, and the provisional executor contract. It has no dependency on
-//! Zenoh, Probe, App, or other domain entities.
+//! Zenoh, Inventory, Inspection, App, or other domain entities.
 //!
 //! Implemented in process: Start, Get, and Observe, with executor handoff,
 //! event arbitration, and Core-numbered snapshots. Storage is in memory only;
