@@ -4,6 +4,56 @@ The active rules are in the [model](model.md); decision scope and status are in 
 
 Earlier entries use the current term Inspection for readability. The task was called Axis / Axes initially and Probe from October 28 through December 6, 2026. Dates, decision scope, and the original naming choice below are preserved.
 
+## 2026-12-09: Inspection Execution Ownership
+
+**ID:** parts of A3 and E2. **Status:** execution ownership accepted at the model level; concrete resource and adapter contracts remain open.
+
+**Question:** does Gecko implement each Inspection's Strategy, or does Inventory own its domain executor while Gecko supplies the execution environment?
+
+**Significant alternatives:** place Strategy execution in Gecko; make Operation choose and interpret diagnostic steps; or let Inventory implement the Inspection executor and obtain technical services through Gecko-provided adapters.
+
+**Choice:** Inventory owns the Inspection executor, including Strategy selection and Primitive orchestration for an accepted run. Reconnaissance selects automatic Inspections and alone writes Subject Records from applicable results. Explicit and automatic invocations use the same Inspection/Operation run contract. Operation owns common acceptance, identity, retry, cancellation-request, report, and observation mechanics without domain interpretation. Gecko composes the components, exposes the instance API, provides environment services and adapters, controls access to resources it supplies, and advertises Capabilities from applicable public information. Adapters perform technical actions, return their outcomes, and release resources they acquire; they do not decide Subject Record acceptance. This defines logical responsibility, not a process or package structure.
+
+**Reason:** Inventory can evolve its Inspections independently when Gecko does not implement each Strategy. Operation remains reusable across domains, while Gecko retains control of its environment and resource access.
+
+**Open questions:** Inventory/Gecko compatibility declaration, detailed executor and adapter interfaces, admission and sharing for busy resources, cancellation and shutdown propagation, and error and resource-release reporting.
+
+**Validation:** at U2, execute the focused Camera Inspection through Operation and a Gecko-provided technical adapter; verify that the Inventory executor composes the domain result, Operation reports the run, and Reconnaissance alone updates an accepted camera Subject Record. Exercise cancellation and resource release in the lower-level experiment.
+
+## 2026-12-08: Optional Inventory Persistence Boundary
+
+**ID:** parts of A3 and C4. **Status:** current-state authority and optional persistence accepted at the model level; recovery and durability details remain open.
+
+**Question:** is Zenoh Storage a required authority for each Inventory update, or an optional way to retain published state across restarts?
+
+**Significant alternatives:** wait for a Storage confirmation before acknowledging every user Input change; write directly to a database from Inventory; or let Inventory own its current state and optionally persist its publications through Zenoh Storage.
+
+**Choice:** Inventory applies accepted user Input changes to its current state and acknowledges that application. Reconnaissance remains the only writer of Subject Records. Inventory publishes public state; an optional Zenoh Storage subscriber may persist Inputs and Subject Records for later restoration. Inventory does not require Storage to operate or synchronously wait for it on each change. A client acknowledgment does not claim that the new revision has been durably stored. Without persistence, user Inputs and Subject Records have no restart-survival promise. Operation's independent run/accounting durability requirements remain in force.
+
+**Reason:** persistence is a deployment option for reusable Inventory state, not the purpose or authority of Inventory. A pub/sub publication alone provides no per-change Storage acknowledgment; requiring one would couple ordinary updates to a separate persistence service. A direct database dependency is unnecessary for the accepted current-state contract.
+
+**Open questions:** how persistence availability is described to clients, how the saved revision becomes observable if needed, restoration order and freshness after restart, behavior when Storage is unavailable, and cleanup of persisted data.
+
+**Validation:** at U2, apply Input revisions and publish Subject Records with and without Storage; verify the live client contract in both cases, restoration from the configured persistent backend, and explicit handling of a missing or lagging subscriber.
+
+## 2026-12-08: Public Inventory Actions and Live Input Revision
+
+**ID:** parts of A2, A3, C1–C4, and D1–D3. **Status:** public action surface and live user Input revision accepted at the model level; detailed schemas, access, persistence, and observation semantics remain open.
+
+**Question:** which Inventory data can clients read, change, or observe, and does editing a user Input replace its identity or require restarting Gecko?
+
+**Significant alternatives:** expose direct create/update/delete on every public object; treat user Input edits as new Inputs; require restart to apply Input changes; dynamically register Inspections; or separate client-writable Inputs from Reconnaissance-owned Subject Records and a fixed Inspection catalog.
+
+**Choice:** clients can read the Inventory contract description, Input types, Inputs, Subject Records, the fixed Inspection catalog, Inspection run reports, and current work. They can create, edit, and delete user Inputs, start Inspection runs, and request run cancellation. They can observe changing Inputs, Subject Records, runs, and current work. Subject Records have no direct client write API; Reconnaissance remains their only writer. The Inspection catalog is fixed by the running implementation and is not dynamically registered or observed in the initial contract. Gecko remains the publisher of Capabilities. The action matrix is in [model §3.0](model.md#30-public-inventory-contract).
+
+An edit keeps the user Input's identity and increments its revision while Inventory is running. Reconnaissance notices the accepted change and re-evaluates relevant checks. A run for an older revision remains its own report but is not automatically evidence for the new revision. Subject provenance distinguishes supporting Input revisions; a change can stale affected information without proving the subject inactive or removing support from other Inputs. Supported Input types and schemas belong to Inventory's versioned contract; dynamic type registration is not required. Acknowledged domain requests govern user Input changes and Inspection starts; this decision does not select Zenoh keys or serialization.
+
+**Reason:** clients need an understandable action surface, while record acceptance remains controlled by verification. Stable Input identity supports editing an existing configuration; revisions keep old runs and evidence from silently applying to new contents. Static Inspection implementations avoid a plugin-registration contract in the initial version.
+
+**Open questions:** Input validation, access control, default Input ownership, concurrent edit rules, deletion and provenance effects, recheck timing, persistence and restart, exact contract/version compatibility, observation reconciliation, and wire mapping.
+
+**Validation:** at U2, update a user Input during an Inspection run and confirm that the old run remains observable without automatically validating the new revision. Verify that a Subject Record supported by another Input is not deleted when the first Input changes, and that the new Input value can be checked without restarting Gecko.
+
 ## 2026-12-07: Inventory and Inspection Boundaries
 
 **ID:** parts of A2, A3, C1–C4, D1, and E1. **Status:** names, ownership boundary, and basic lifecycle distinctions accepted at the model level; type-specific criteria and concrete contracts remain open.
