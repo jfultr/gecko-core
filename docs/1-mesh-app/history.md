@@ -4,7 +4,7 @@
 
 The entries below preserve discussion history, including superseded decisions and former filenames. The main text defines active rules; references here do not reinstate earlier Build Plan, global App locking, or policy modes.
 
-Earlier diagnostic-task references use the current term Inspection for readability. Original names and their adoption dates are recorded in the [D2 decision history](../2-gecko-inventory/history.md). This terminology update does not change the dates or scope of earlier decisions.
+Earlier diagnostic-task references use the current term Inspection for readability. Original names and their adoption dates are recorded in the [D2 decision history](../../docs-modules/inventory/spec/history.md). This terminology update does not change the dates or scope of earlier decisions.
 
 ### From Version 0.51 to 0.52
 
@@ -38,7 +38,7 @@ October 28, 2026. Operation is accepted as an independent project foundational m
 
 ### From Version 0.44 to 0.45
 
-October 27, 2026. D2 refines §2.3: Init and Postinit remain descriptive concepts; the mandatory signal for completion of “necessary fact collection” is removed. Gecko exposes current Inspection work and partial results; no active work does not prove completeness, and an Inspection ending with a blocker does not remain running. Gecko / Inventory requirements are updated and the [preliminary checks followed by a client request scenario](../2-gecko-inventory/scenario.md) is selected. Earlier wording below is history rather than the active rule.
+October 27, 2026. D2 refines §2.3: Init and Postinit remain descriptive concepts; the mandatory signal for completion of “necessary fact collection” is removed. Gecko exposes current Inspection work and partial results; no active work does not prove completeness, and an Inspection ending with a blocker does not remain running. Gecko / Inventory requirements are updated and the [preliminary checks followed by a client request scenario](../../docs-modules/inventory/scenario.md) is selected. Earlier wording below is history rather than the active rule.
 
 ### From Version 0.43 to 0.44
 

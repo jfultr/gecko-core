@@ -4,7 +4,7 @@
 
 Plan version 0.28 · October 21, 2026
 
-Terminology note updated December 7, 2026: earlier diagnostic-task names are normalized to Inspection / Inspections below; links use the current directory. The original names and adoption dates are in the [D2 decision history](../../2-gecko-inventory/history.md). The plan's historical decisions and status are unchanged.
+Terminology note updated December 7, 2026: earlier diagnostic-task names are normalized to Inspection / Inspections below; links use the current directory. The original names and adoption dates are in the [D2 decision history](../../../docs-modules/inventory/spec/history.md). The plan's historical decisions and status are unchanged.
 
 **Basis:** [Mesh / App architectural model, version 0.41](../model.md) and the [D2 model, version 0.9](../../2-gecko-inventory/model.md). This is a temporary working list; it does not replace domain sections or imply acceptance of future decisions.
 

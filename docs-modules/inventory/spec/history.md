@@ -1,6 +1,6 @@
 # Gecko / Inventory: Decision History
 
-The active rules are in the [model](model.md); decision scope and status are in the [D2 plan](work-plan.md). This file preserves the reasons for choices and does not define a separate contract.
+See the [Inventory contract](model.md) and [Gecko runtime model](../../../docs/2-gecko-inventory/model.md) for active rules and the [D2 plan](status.md) for decision scope and status. This history records the alternatives and reasons.
 
 Earlier entries use the current term Inspection for readability. The task was called Axis / Axes initially and Probe from October 28 through December 6, 2026. Dates, decision scope, and the original naming choice below are preserved.
 
@@ -44,7 +44,7 @@ Earlier entries use the current term Inspection for readability. The task was ca
 
 **Significant alternatives:** expose direct create/update/delete on every public object; treat user Input edits as new Inputs; require restart to apply Input changes; dynamically register Inspections; or separate client-writable Inputs from Reconnaissance-owned Subject Records and a fixed Inspection catalog.
 
-**Choice:** clients can read the Inventory contract description, Input types, Inputs, Subject Records, the fixed Inspection catalog, Inspection run reports, and current work. They can create, edit, and delete user Inputs, start Inspection runs, and request run cancellation. They can observe changing Inputs, Subject Records, runs, and current work. Subject Records have no direct client write API; Reconnaissance remains their only writer. The Inspection catalog is fixed by the running implementation and is not dynamically registered or observed in the initial contract. Gecko remains the publisher of Capabilities. The action matrix is in [model §3.0](model.md#30-public-inventory-contract).
+**Choice:** clients can read the Inventory contract description, Input types, Inputs, Subject Records, the fixed Inspection catalog, Inspection run reports, and current work. They can create, edit, and delete user Inputs, start Inspection runs, and request run cancellation. They can observe changing Inputs, Subject Records, runs, and current work. Subject Records have no direct client write API; Reconnaissance remains their only writer. The Inspection catalog is fixed by the running implementation and is not dynamically registered or observed in the initial contract. Gecko remains the publisher of Capabilities. The action matrix is in [model §2](model.md#2-public-inventory-contract).
 
 An edit keeps the user Input's identity and increments its revision while Inventory is running. Reconnaissance notices the accepted change and re-evaluates relevant checks. A run for an older revision remains its own report but is not automatically evidence for the new revision. Subject provenance distinguishes supporting Input revisions; a change can stale affected information without proving the subject inactive or removing support from other Inputs. Supported Input types and schemas belong to Inventory's versioned contract; dynamic type registration is not required. Acknowledged domain requests govern user Input changes and Inspection starts; this decision does not select Zenoh keys or serialization.
 
@@ -70,7 +70,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Superseded interpretation:** previous entries treated Reconnaissance itself as the independently versioned subsystem and used the former name for the addressable task. Their run behavior and Operation boundary remain unless this entry changes them.
 
-**Affected documents:** model revision 0.31, scenario, D2 plan, concept map, Mesh / App requirements and model, Operation consumer references, development cycle, and navigation. The existing D2 folder is renamed; Inventory documentation has not yet been extracted into a separate module center.
+**Affected documents:** model revision 0.31, scenario, D2 plan, concept map, Mesh / App requirements and model, Operation consumer references, development cycle, and navigation. At that revision the D2 folder was renamed, and Inventory documentation still lived in the combined D2 model.
 
 **Open questions:** Inventory version scheme and compatibility; typed-input schemas and lifecycle; type-specific subject identity and acceptance; precise update, provenance, freshness, inactive, and deletion rules; persistence and restart behavior; Inspection catalog and run contracts.
 
@@ -84,7 +84,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** keep `Fact` as a separately published assertion promoted from a `Finding`; require a universal typed outcome with observations from every Primitive; or use `Fact` for the concrete result of a Primitive and let Strategy interpret it in the Inspection context.
 
-**Choice:** `Fact` names the concrete result of a Primitive. A completed check of an address may return the address and timeout as a Fact; the Strategy knows why it called that Primitive and assigns the domain meaning. A Primitive needs a concrete result shape adequate to distinguish completed checks from failure and cancellation, but no universal typed outcome wrapper or `Camera` type. There is no required `Observation` or `Finding` entity and no Fact-to-Finding promotion stage. Strategy composes domain results and possible typed subject updates; Inspection publishes its run report. **Subject Record** is the accepted name for Reconnaissance's typed public information about a subject, derived from Inspection results. A timeout Fact in a search may remain transient, with no public Camera record or individual historical entry. Operation continues to provide the Inspection run/report lifecycle, not Subject Record ownership. The active rules are in [model §3.1–3.4](model.md#31-purpose-and-invocation-form).
+**Choice:** `Fact` names the concrete result of a Primitive. A completed check of an address may return the address and timeout as a Fact; the Strategy knows why it called that Primitive and assigns the domain meaning. A Primitive needs a concrete result shape adequate to distinguish completed checks from failure and cancellation, but no universal typed outcome wrapper or `Camera` type. There is no required `Observation` or `Finding` entity and no Fact-to-Finding promotion stage. Strategy composes domain results and possible typed subject updates; Inspection publishes its run report. **Subject Record** is the accepted name for Reconnaissance's typed public information about a subject, derived from Inspection results. A timeout Fact in a search may remain transient, with no public Camera record or individual historical entry. Operation continues to provide the Inspection run/report lifecycle, not Subject Record ownership. The active rules are in [model §§3–6](model.md#3-purpose-and-invocation-form).
 
 **Reason:** the earlier use of `Fact` for an independently published entity collided with its use for a Primitive's concrete output. The extra `Observation` and `Finding` layers did not add a necessary responsibility. A run report still exists with zero Facts because it records the attempt and outcome. Public subject records can group Camera, Device, or driver information and apply type-specific freshness rules without retaining every raw Fact.
 
@@ -104,7 +104,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** require one Fact per Primitive call; return a bare `null` when nothing is found; retain every unsuccessful candidate address; or return a typed internal outcome and promote observations selectively.
 
-**Choice:** one Primitive invocation has one typed internal outcome with zero or more observations. A no-observation outcome, such as an address timeout, remains distinguishable from execution error or cancellation. A Primitive does not publish Facts directly. An unanswered candidate address within a search produces no Fact, separate Inspection/Operation run, or individual historical record. A search Strategy may expose bounded aggregate diagnostics. A directly invoked focused Camera Inspection still has its own Operation run and report; detailed report retention remains separate from the minimum accepted-request record. The active rules are in [model §3.1](model.md#31-purpose-and-invocation-form), [§3.2](model.md#32-data-blockers-and-reports), and [§3.7](model.md#37-limited-reconnaissance-in-100).
+**Choice:** one Primitive invocation has one typed internal outcome with zero or more observations. A no-observation outcome, such as an address timeout, remains distinguishable from execution error or cancellation. A Primitive does not publish Facts directly. An unanswered candidate address within a search produces no Fact, separate Inspection/Operation run, or individual historical record. A search Strategy may expose bounded aggregate diagnostics. A directly invoked focused Camera Inspection still has its own Operation run and report; detailed report retention remains separate from the minimum accepted-request record. The active rules are in [model §3](model.md#3-purpose-and-invocation-form), [§4](model.md#4-data-blockers-and-reports), and [§9](model.md#9-limited-reconnaissance-in-100).
 
 **Reason:** atomicity of a diagnostic step does not prescribe how many observations it returns. A typed no-observation outcome preserves the reason without asserting that a camera is absent. Avoiding per-candidate Facts and records prevents address scans from filling the fact store and history with transient failures. The accepted Operation retry record for an explicitly invoked run remains a separate contract.
 
@@ -122,11 +122,11 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** select a Strategy according to currently available Facts; make each Strategy depend on completion of named Inspections; or select by Check Input and describe unmet data requirements independently of their producers. An accepted run could wait for another Inspection or end and allow a later new run.
 
-**Choice:** the initial Inspection contract selects one Strategy unambiguously from a normalized Check Input; several input forms may select the same Strategy. The Strategy distinguishes readiness, missing or unusable Facts, and unavailable Primitives. A Fact requirement names the needed information, subject, and applicability or freshness conditions, not a predecessor Inspection. A negative Fact and a stale Fact remain distinguishable from a missing Fact. Reconnaissance Policy may obtain known prerequisites before starting the dependent Inspection. If an accepted run cannot complete because it discovers an unmet Fact requirement, it reports a blocker and partial results, then ends. Policy may start a producer and later create a new dependent run. An explicit caller uses the same mechanism. The active rules are in [model §3.1](model.md#31-purpose-and-invocation-form) and [§3.4](model.md#34-preliminary-inspections-and-check-chains).
+**Choice:** the initial Inspection contract selects one Strategy unambiguously from a normalized Check Input; several input forms may select the same Strategy. The Strategy distinguishes readiness, missing or unusable Facts, and unavailable Primitives. A Fact requirement names the needed information, subject, and applicability or freshness conditions, not a predecessor Inspection. A negative Fact and a stale Fact remain distinguishable from a missing Fact. Reconnaissance Policy may obtain known prerequisites before starting the dependent Inspection. If an accepted run cannot complete because it discovers an unmet Fact requirement, it reports a blocker and partial results, then ends. Policy may start a producer and later create a new dependent run. An explicit caller uses the same mechanism. The active rules are in [model §3](model.md#3-purpose-and-invocation-form) and [§6](model.md#6-preliminary-inspections-and-check-chains).
 
 **Reason:** input-based selection keeps the Inspection contract predictable; data requirements let Policy find a suitable producer without coupling one Inspection to another's identity. Ending an accepted run avoids an implicit waiting state or resumption of an old Operation. A missing Primitive requires an implementation response rather than another discovery chain.
 
-**Affected documents:** model document revision 0.28, [scenario variant](scenario.md#variant-strategy-needs-subject-information), D2 plan, and development cycle log. The working hypothesis in the entry below is refined by this decision.
+**Affected documents:** model document revision 0.28, [scenario variant](../scenario.md#variant-strategy-needs-subject-information), D2 plan, and development cycle log. The working hypothesis in the entry below is refined by this decision.
 
 **Open questions:** normalized input and requirement schemas, declaration versus runtime discovery of prerequisites, exact report and terminal outcome mapping, producer selection, causal links, admission and cycle limits, unavailable Primitive handling, and future alternative Strategy selection.
 
@@ -140,7 +140,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** require direct Inspection invocation in the main client flow; restrict direct calls to developer tooling when the main flow is automatic; or use automatic work as the design lens while keeping a general addressable Inspection contract.
 
-**Choice:** the [main scenario](scenario.md#scenario-flow) shows a client obtaining useful facts and Inspection results by observation while Reconnaissance selects and starts work. This is a design lens and usability goal, not a client restriction. Explicit invocation and management remain part of Gecko's public Inspection contract under the same run semantics; [the variant](scenario.md#variant-explicit-inspection-control) uses developer tooling as an example rather than a separate class of operation. The active wording is in [model §3.4](model.md#34-preliminary-inspections-and-check-chains).
+**Choice:** the [main scenario](../scenario.md#scenario-flow) shows a client obtaining useful facts and Inspection results by observation while Reconnaissance selects and starts work. This is a design lens and usability goal, not a client restriction. Explicit invocation and management remain part of Gecko's public Inspection contract under the same run semantics; [the variant](../scenario.md#variant-explicit-inspection-control) uses developer tooling as an example rather than a separate class of operation. The active wording is in [model §6](model.md#6-preliminary-inspections-and-check-chains).
 
 **Reason:** automatic reconnaissance should reduce discovery and configuration work without coupling the Inspection mechanism to one caller type or requiring every use to pass through Reconnaissance Policy. Explicit checks are useful for diagnostics, focused inputs, and repeatable tests.
 
@@ -160,7 +160,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** keep Inspection selection and its versioning inside the Gecko runtime; recognize a logical grouping without an independent contract; or establish separately developed and versioned Reconnaissance above Inspections with its own Reconnaissance Policy.
 
-**Choice:** Reconnaissance is the separately developed and versioned domain subsystem above Inspections. Reconnaissance Policy is its decision logic for selecting initial and subsequent Inspection runs; Reconnaissance initiates the selected runs. The Gecko runtime depends on a compatible Reconnaissance contract, exposes it through its instance namespace and API, and provides runtime integration. Inspection Strategy remains inside an individual Inspection run and selects Primitives, not other Inspections. The active rule is in [model §3](model.md#3-inventory-reconnaissance-and-inspection).
+**Choice:** Reconnaissance is the separately developed and versioned domain subsystem above Inspections. Reconnaissance Policy is its decision logic for selecting initial and subsequent Inspection runs; Reconnaissance initiates the selected runs. The Gecko runtime depends on a compatible Reconnaissance contract, exposes it through its instance namespace and API, and provides runtime integration. Inspection Strategy remains inside an individual Inspection run and selects Primitives, not other Inspections. The active rule is in [model §3](model.md#1-inventory-reconnaissance-and-inspection).
 
 **Reason:** selecting work across Inspections is reconnaissance behavior, distinct from Gecko's runtime and API responsibilities and from the steps inside an Inspection. Its contract can evolve and be released independently while Gecko declares compatibility. This gives the hierarchy Reconnaissance → Inspection → Strategy → Primitive without requiring another process or changing the common Operation lifecycle.
 
@@ -178,7 +178,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** make each small check a separate Inspection; treat an Inspection as one opaque implementation for every input; or distinguish the public Inspection contract from input-selected Strategies and their Primitives.
 
-**Choice:** Inspection is the top-level client-addressable contract. Inspection Strategy is its internal implementation for a supported form of Check Input and organizes Inspection Primitives. Inspection Primitive is a concrete diagnostic step, atomic from the Strategy's perspective, that can contribute findings and be reused by Strategies. The Strategy's steps remain within one Inspection run and do not receive separate Inspection or Operation run identities. The active rule is in [model §3.1](model.md#31-purpose-and-invocation-form).
+**Choice:** Inspection is the top-level client-addressable contract. Inspection Strategy is its internal implementation for a supported form of Check Input and organizes Inspection Primitives. Inspection Primitive is a concrete diagnostic step, atomic from the Strategy's perspective, that can contribute findings and be reused by Strategies. The Strategy's steps remain within one Inspection run and do not receive separate Inspection or Operation run identities. The active rule is in [model §3](model.md#3-purpose-and-invocation-form).
 
 **Reason:** general camera search, scoped search, and an address check remain forms of one Inspection, while their execution can share a concrete address-check step. Separating contract, Strategy, and Primitive explains this reuse and preserves the existing boundary: Gecko policy starts other Inspections; a Strategy organizes its own steps.
 
@@ -196,7 +196,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** expose separate discovery and address-check Inspections; or expose one Camera Inspection with general search, scoped search, and specific-address invocation forms.
 
-**Choice:** one Camera Inspection supports all three forms. No input requests general search through supported discovery interfaces; a Search Scope limits the area; a specific source address requests a focused check even before Gecko discovers or registers it. The active rule is in [model §3.7](model.md#37-limited-reconnaissance-in-100).
+**Choice:** one Camera Inspection supports all three forms. No input requests general search through supported discovery interfaces; a Search Scope limits the area; a specific source address requests a focused check even before Gecko discovers or registers it. The active rule is in [model §9](model.md#9-limited-reconnaissance-in-100).
 
 **Reason:** the requested diagnostic concerns camera sources in each form. The optional Check Input changes the reach of one Inspection; separate discovery and address-check identities are unnecessary for this initial domain contract. The three forms also exercise the distinction between a run's Check Input and the Fact Subject of each result.
 
@@ -214,7 +214,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** leave the labels provisional or accept the four names for the agreed roles.
 
-**Choice:** **Check Input**, **Check Target**, **Search Scope**, and **Fact Subject** are accepted English domain terms with the meanings in [model §3.2](model.md#32-data-blockers-and-reports). This names the concepts; it does not select API field names or reference encodings.
+**Choice:** **Check Input**, **Check Target**, **Search Scope**, and **Fact Subject** are accepted English domain terms with the meanings in [model §4](model.md#4-data-blockers-and-reports). This names the concepts; it does not select API field names or reference encodings.
 
 **Reason:** the four names make the accepted distinction usable in subsequent contracts without using `subject` ambiguously for a run's scope and each resulting Fact.
 
@@ -232,7 +232,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** use one subject reference for a run and all of its Facts; or distinguish the run's check input from each Fact's subject.
 
-**Choice:** what a run is asked to check and what each resulting Fact describes have different roles. A run may check a particular object or examine a wider area and produce Facts about multiple objects found there. The [model §3.2](model.md#32-data-blockers-and-reports) uses working English labels to explain these roles; their exact names are not accepted by this decision.
+**Choice:** what a run is asked to check and what each resulting Fact describes have different roles. A run may check a particular object or examine a wider area and produce Facts about multiple objects found there. The [model §4](model.md#4-data-blockers-and-reports) uses working English labels to explain these roles; their exact names are not accepted by this decision.
 
 **Reason:** a discovery run can examine one scope and find several Devices. Reusing one `subject` term for the scope and every discovered object obscures the relationship between the run, its findings, and the independently available Facts.
 
@@ -250,7 +250,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** require prior discovery or registration; or let an Inspection that supports client-supplied subjects check one directly.
 
-**Choice:** a client may invoke a supported Inspection for a supplied subject that Gecko has not yet discovered or registered, such as a manually provided RTSP source. Prior discovery or registration is not a general prerequisite. The active rule is in [model §3.6](model.md#36-inspection-in-geckos-zenoh-api).
+**Choice:** a client may invoke a supported Inspection for a supplied subject that Gecko has not yet discovered or registered, such as a manually provided RTSP source. Prior discovery or registration is not a general prerequisite. The active rule is in [model §8](model.md#8-inspection-in-geckos-zenoh-api).
 
 **Reason:** a client should be able to check a source it knows about even when limited reconnaissance has not found it. This is consistent with the independent manual-configuration path.
 
@@ -268,7 +268,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** use `operation.id` as the run ID with explicit Gecko and Inspection context; or add a distinct `inspection_run_id` and maintain a mapping to `operation.id`. A compound run reference containing Gecko, Inspection, and `operation.id` does not introduce another ID.
 
-**Choice:** `operation.id` is the Inspection run identifier. A run reference includes its Gecko and Inspection context; no separate `inspection_run_id` is defined. `request_id` remains the caller's retry identity, not a run ID. The active rule is in [model §3.6](model.md#36-inspection-in-geckos-zenoh-api).
+**Choice:** `operation.id` is the Inspection run identifier. A run reference includes its Gecko and Inspection context; no separate `inspection_run_id` is defined. `request_id` remains the caller's retry identity, not a run ID. The active rule is in [model §8](model.md#8-inspection-in-geckos-zenoh-api).
 
 **Reason:** the accepted model defines an Inspection run as one execution through Operation. Reusing its identity keeps the request, report, and run associated without a second identifier mapping.
 
@@ -286,7 +286,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** treat Inspection and implementation as one entity; separate the client-addressable Inspection contract from its internal implementation; or expose multiple selectable implementations to clients.
 
-**Choice:** Inspection is the client-addressable description and invocation contract. Its implementation is a separate internal concept bound to the Inspection to perform the check; clients invoke the Inspection. This does not require multiple implementations, runtime replacement, or a client-facing implementation catalog. The active rule is in [model §3.1](model.md#31-purpose-and-invocation-form).
+**Choice:** Inspection is the client-addressable description and invocation contract. Its implementation is a separate internal concept bound to the Inspection to perform the check; clients invoke the Inspection. This does not require multiple implementations, runtime replacement, or a client-facing implementation catalog. The active rule is in [model §3](model.md#3-purpose-and-invocation-form).
 
 **Reason:** the task a client requests remains conceptually separate from the code that performs it. The distinction permits implementation provenance and future variants to be considered without making them part of the current client interaction.
 
@@ -304,7 +304,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** keep findings only within reports and have consumers inspect those reports; or expose Facts independently while preserving their connection to the supporting run evidence.
 
-**Choice:** a Fact is a separate logical entity. A finding remains part of the particular run's report; an available Fact can be accessed and referenced independently by clients and other checks, with a link to supporting run evidence. The active rule is in [model §3.2](model.md#32-data-blockers-and-reports). This does not allow a Fact to replace an explicitly requested new check.
+**Choice:** a Fact is a separate logical entity. A finding remains part of the particular run's report; an available Fact can be accessed and referenced independently by clients and other checks, with a link to supporting run evidence. The active rule is in [model §4](model.md#4-data-blockers-and-reports). This does not allow a Fact to replace an explicitly requested new check.
 
 **Reason:** clients and subsequent checks need to use available environment knowledge without treating a run report as the only access path. The evidence link retains the context of what was checked. Separating the concepts allows applicability and retention to be specified independently later.
 
@@ -322,7 +322,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** separate preliminary-phase rules, or a shared execution and management contract for preliminary and client runs.
 
-**Choice:** a shared contract. A user can request cancellation of a preliminary check and start additional chains; Gecko reflects the changed current work. The run's origin is preserved in its context. The active rule is in [model §3.4](model.md#34-preliminary-inspections-and-check-chains).
+**Choice:** a shared contract. A user can request cancellation of a preliminary check and start additional chains; Gecko reflects the changed current work. The run's origin is preserved in its context. The active rule is in [model §6](model.md#6-preliminary-inspections-and-check-chains).
 
 **Reason:** the initiator explains why work began but does not change the meaning of execution, observation, results, or cancellation. User intervention does not require transitions between special Gecko phases.
 
@@ -340,7 +340,7 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** direct invocations between Inspections, or centralized selection by Gecko policy based on Inspection results.
 
-**Choice:** an Inspection performs its check and publishes findings; Gecko policy selects and initiates subsequent checks using the results and diagnostic context. Individual Inspections do not invoke each other directly. Applicability rules were selected to implement the policy: an available Inspection describes the necessary facts and conditions, and the policy matches results against them as they appear. The active rule is in [model §3.4](model.md#34-preliminary-inspections-and-check-chains).
+**Choice:** an Inspection performs its check and publishes findings; Gecko policy selects and initiates subsequent checks using the results and diagnostic context. Individual Inspections do not invoke each other directly. Applicability rules were selected to implement the policy: an available Inspection describes the necessary facts and conditions, and the policy matches results against them as they appear. The active rule is in [model §6](model.md#6-preliminary-inspections-and-check-chains).
 
 **Policy implementation approaches considered:**
 
@@ -366,12 +366,72 @@ An edit keeps the user Input's identity and increments its revision while Invent
 
 **Significant alternatives:** retain Axis for both roles, rename diagnostic tasks while leaving environment capabilities implicit, or define separate diagnostic-task and Capability concepts.
 
-**Choice:** diagnostic tasks were named Probe (now Inspection), and environment execution possibilities Capability. A task run is an individual execution through Operation. Results can support or refute Capability availability under stated conditions; there is no required one-to-one relationship. An available task does not imply that the checked Capability is available. The active rule is in [model §2.1](model.md#21-capability-and-inspection).
+**Choice:** diagnostic tasks were named Probe (now Inspection), and environment execution possibilities Capability. A task run is an individual execution through Operation. Results can support or refute Capability availability under stated conditions; there is no required one-to-one relationship. An available task does not imply that the checked Capability is available. The active rule is in [model §2.1](../../../docs/2-gecko-inventory/model.md#21-capability-and-inspection).
 
 **Reason:** Axis no longer explained the diagnostic role, and using one term for both a check and an environment possibility made requirements and invocation ambiguous. Separate terms make “requires a Capability” and “invokes an Inspection” explicit.
 
-**Affected documents:** model 0.14, concept map 0.11, Mesh / App 0.47 and requirements down, D2 plan, related models and diagrams, Operation documents, links, and development cycle. The directory was renamed from `2-gecko-axis` to match the task's then-current name; the current directory is `2-gecko-inventory`. Earlier terminology is normalized where its meaning is clear, with the original naming recorded here.
+**Affected documents:** model 0.14, concept map 0.11, Mesh / App 0.47 and requirements down, D2 plan, related models and diagrams, Operation documents, links, and development cycle. The directory was renamed from `2-gecko-axis` to match the task's then-current name; the Gecko runtime model remains in the D2 directory. Earlier terminology is normalized where its meaning is clear, with the original naming recorded here.
 
 **Open questions:** Capability identifiers and lifecycle (A2), evidence and publication rules (C1), freshness, revision and withdrawal (C2), and client descriptions (D1). These do not reopen the terminology choice or establish a separate foundational module.
 
 **Hypothesis and validation:** at U2, check that a client can distinguish the available check catalog from advertised Capabilities and trace availability evidence to the corresponding run and conditions. A negative check or an expired observation must not be mistaken for absence of the Inspection itself. Concrete freshness behavior remains for C2. No implementation or experiment is claimed by this change.
+
+## Vocabulary Changes in the D2 Model
+
+### From Version 0.30 to 0.31
+
+The former task name covered both the diagnostic task and, informally, the surrounding system. The addressable task is now **Inspection**; **Inventory** names the separately versioned subsystem and Gecko / Inventory names this documentation level. Reconnaissance remains the part of Inventory that selects Inspection work and writes Subject Records. Historical descriptions below use the current task name for readability; the original naming choice is recorded in [decision history](history.md#2026-10-28-axis-split-into-diagnostic-task-and-capability). See the [Inventory contract](model.md) and the [Gecko runtime model](../../../docs/2-gecko-inventory/model.md) for current rules.
+
+### From Version 0.15 to 0.16
+
+At version 0.16, Operation's common design moved to its module documentation. References used that contract while Mesh / App supplied consumer requirements. Inspection profiles, policy, and fact semantics remained domain responsibilities; the task is now named Inspection. Earlier entries below preserve historical contract locations and do not assign current ownership.
+
+### From Version 0.14 to 0.15
+
+Limited reconnaissance is included in 1.0.0: basic machine information, GPU/NPU discovery, DeepStream/OpenVINO support checks, and camera discovery including RTSP scenarios. Points and Blocks can be created and configured manually regardless of reconnaissance results; findings simplify configuration. Execution requirements remain separate, with validation and launch policy still open.
+
+### From Version 0.13 to 0.14
+
+The former **Axis / Axes** vocabulary was split by responsibility: diagnostic tasks received their earlier name, while advertised environment possibilities became **Capability / Capabilities**. A task run used Operation and produced facts; it was distinct from a Capability. The earlier naming and directory changes are recorded in [decision history](history.md#2026-10-28-axis-split-into-diagnostic-task-and-capability); the current task is Inspection and the current level is Gecko / Inventory.
+
+### From Version 0.12 to 0.13
+
+At that revision, common Operation mechanics were separated into an [independent foundational module](../../../docs/core-modules.md) used by Inspection runs and App operations, with the text still located in Mesh / App §8.2. Since November 1, 2026, the active contract is owned by [Operation](../../operation/spec/model.md).
+
+### From Version 0.11 to 0.12
+
+Gecko's reconnaissance policy selects subsequent checks from Inspection findings and available checks' applicability conditions. An individual Inspection publishes its check results and does not invoke other Inspections directly. Accepted parts of A3 and B1 and open questions are recorded in the [D2 plan](status.md#41-accepted-parts-of-decisions).
+
+### From Version 0.10 to 0.11
+
+Preliminary checks are established as ordinary Inspection runs with a shared execution and management contract. Users can request their cancellation and start additional chains; run origin is preserved in context. Resolved parts of B1, B2, C3, and D2 and remaining questions are recorded in the [D2 plan](status.md#41-accepted-parts-of-decisions).
+
+### From Version 0.9 to 0.10
+
+| Previously | Now |
+|---|---|
+| A common status declared completion of the current fact collection's necessary checks | Gecko's state exposes current Inspection work; no separate complete-collection boundary is defined |
+| The scenario began with an Inspection tree during Init | The [scenario](../scenario.md) covers Gecko startup, partial facts, a late client connection, and an addressed Inspection invocation |
+
+### From Version 0.8 to 0.9
+
+| Previously | Now |
+|---|---|
+| Diagnostic message form remains a general working model | Inspection use of Operation Report, full snapshots, `sequence` and `reported_at`, execution states, and an explicit new run after an external fix are described; the common core is in Mesh / App, §8 |
+
+### From Version 0.7 to 0.8
+
+| Previously | Now |
+|---|---|
+| Axis originally describes an available environment capability (now Capability) | Diagnostic tasks (now Inspections) are added under the same former name; the relationship remained open at that revision and is resolved in [Gecko runtime §2.1](../../../docs/2-gecko-inventory/model.md#21-capability-and-inspection) |
+| Diagnostic result acquisition mechanics are not exposed | Invocation with progress, data and artifacts, result freshness, blockers and agent reports, and a task tree during Init are proposed |
+
+### From Version 0.5 to 0.6
+
+| Previously | Now |
+|---|---|
+| App selection and capability presentation are assigned to Admin / Editor | Gecko provides these capabilities regardless of interaction mechanism |
+
+### Retained Changes in Version 0.2 from 0.1
+
+The Kubernetes comparison retains its original meaning: Gecko understands media/AI processing, supported connections, and domain dependencies. Kubernetes can provide an execution environment for part of the system. This map does not establish a direct correspondence between a Line or Block and a Pod.

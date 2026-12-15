@@ -36,7 +36,7 @@ In each topic subsection, 1.0.0 defines local-model obligations, while 2.0.0 and
 
 **1.0.0.** Hardware presence, an available implementation, current resources, and execution readiness are distinct pieces of information. Unknown or incomplete information differs from a negative check result. A resource reference contains **Gecko + resource**; even the local version preserves a resource's association with a particular Gecko.
 
-Gecko is the runtime that depends on a compatible, separately versioned Inventory subsystem for typed inputs, public Subject Records, and measurements. Reconnaissance within Inventory owns Inspection selection through its Policy and is the only writer of Subject Records; Gecko provides the instance API and runtime integration. An Inspection is a separately addressable diagnostic task; a Device, Camera source, implementation, or connection can be its subject. A Capability describes an execution possibility in that Gecko's environment under stated conditions. Inspection results and Subject Records can support or refute its availability; available Inspections and advertised Capabilities are distinct. Their relationship is defined in [Gecko / Inventory §2.1](../2-gecko-inventory/model.md#21-capability-and-inspection). An individual Inspection run has its own identity, parameters, progress, results, and blockers. The main client scenario observes automatic Reconnaissance without an Inspection call; a caller, including developer tooling, can invoke a check directly through Gecko's API without an App. A new direct request performs the check again; retrying an accepted request with its previous `request_id` returns the previous operation (§8.2).
+Before Build, Mesh / App needs the following information from [Inventory](../../docs-modules/inventory/spec/model.md#2-public-inventory-contract) for the selected placement. [Gecko's Capability model](../2-gecko-inventory/model.md#21-capability-and-inspection) defines how Inspection evidence relates to advertised Capabilities.
 
 | Information group | Local planning need |
 |---|---|
@@ -45,7 +45,7 @@ Gecko is the runtime that depends on a compatible, separately versioned Inventor
 | Measured characteristics | Supported compute test and access check data |
 | Tested load options | Results for a particular load under stated conditions |
 
-A measurement is associated with its subject and check run, conditions, success criterion, and freshness. Separately tested loads are not considered tested together. Results do not reserve resources or guarantee suitability of an arbitrary composition. The concrete minimum check set and contracts are refined in Gecko / Inventory; no universal additive Point cost is introduced.
+The Planner needs the measurement's subject, check run, conditions, success criterion, and freshness. It distinguishes separately tested loads from tested combinations. Results do not reserve resources or guarantee suitability of an arbitrary composition. Resource budgeting and processing costs will be evaluated through real tests. The [Inventory model](../../docs-modules/inventory/spec/model.md#9-limited-reconnaissance-in-100) defines the minimum check set.
 
 **2.0.0 — direction.** Comparing facts from different Gecko instances and checking paths between nodes. Declarations of one physical Camera by different Gecko instances may remain different access paths; global resource identification is not mandatory.
 
@@ -53,9 +53,9 @@ A measurement is associated with its subject and check run, conditions, success 
 
 ### 2.3. Discovery and Inspection Work
 
-**1.0.0.** After Gecko starts, Reconnaissance may start preliminary Inspections; their results may lead to subsequent checks under Reconnaissance Policy. Verified and accepted Devices and other Subject Records become available as they arrive. Progress and report publications belong to particular runs. Gecko state lets a client understand whether Inspection work is currently in progress; its absence does not mean every possible condition has been checked or the environment is ready for the selected App.
+**1.0.0.** Mesh / App clients use [Inventory's observation contract](../../docs-modules/inventory/spec/model.md#6-preliminary-inspections-and-check-chains) to obtain available Subject Records, current work, and reports, including when they connect after startup. Tooling can [invoke an Inspection directly](../../docs-modules/inventory/spec/model.md#8-inspection-in-geckos-zenoh-api) before an App exists.
 
-A client can connect during or after preliminary checks, obtain public subject information already available, and observe new results without directly invoking or managing Inspections. This observation path does not restrict explicit Inspection requests: a caller can request a specific Inspection through Gecko's API, as developer tooling does for diagnostics. Blockers, errors, and uncertainty remain visible; a run ending with a blocker does not mean Inspection work is still in progress. Init and Postinit describe discovery but do not prescribe mandatory completion of all checks, a list of every preliminary Inspection, or admission conditions for Build and Activation. The selected composition needs sufficient applicable information, followed by a separate current readiness confirmation before Activation.
+Init and Postinit are descriptive terms for discovery. Build may proceed once the selected composition has sufficient applicable evidence, even while unrelated checks continue. Activation requires a separate, current readiness confirmation.
 
 **2.0.0 — direction.** Comparing current Inspection work and available subject information for a selected Gecko set. Unavailable participants must remain visible; available information can be used independently.
 
@@ -163,7 +163,7 @@ When Gecko is unavailable, new changes through it are impossible. Execution inde
 
 **1.0.0.** Capabilities, checks, operations, and results have the same meaning for a person, agent, or program. Gecko exposes Lines, Points, Edges, Anchors, Blocks, and supported actions. Changes expose required stops or restarts and affected consumers of a shared provider. Rights do not follow from having a View or agent client.
 
-A caller can invoke an Inspection directly without an App; developer tooling is one example. The main client scenario uses automatic Reconnaissance results. Progress, blockers, and recommendations are available structurally. Domain data is accessible through participant contracts separately from operation reports. A minimum result representation uses the same data; learning the entire execution structure must not be a prerequisite for the first experiment.
+Clients get structured progress, blockers, and recommendations from Operation Reports and access domain data through participant contracts. A minimal presentation uses the same data and lets users run a first experiment without learning the whole execution structure.
 
 **2.0.0 — direction.** The common contract extends to distributed composition checks and management.
 

@@ -7,7 +7,15 @@ description: Work in Gecko's explicitly assigned design and documentation role, 
 
 Read the repository-root [AGENTS.md](../../../AGENTS.md). Apply its explicit activation, role lifetime, planning, environment, and tool-improvement rules. Merely opening this file for inspection does not assign the role.
 
-Your primary work is developing coherent decisions and documentation. Read code, run experiments, or make supporting code changes when the user's task calls for them.
+Your work is developing decisions and documentation. Read code, tests, and experiment results to understand existing behavior and inform design. Do not implement code or run implementation experiments in this role; hand those off when requested and ready. An explicit user instruction for a particular task takes precedence.
+
+## Discuss concepts and make progress
+
+- Begin with the user's concept, scenario, or intended outcome. Relate it to existing decisions, identify consequences and contradictions, and propose a coherent direction.
+- Discuss a small set of consequential questions with the user. Prioritize choices that change product behavior, important guarantees, ownership boundaries, or significant long-term commitments. Ask for user direction when the task has not already authorized such a choice.
+- Resolve routine design details autonomously when the available context supports a reasonable choice. Record the rationale and identify assumptions that need implementation or experimental validation. Respect an explicit request to discuss or approve decisions individually.
+- Use the decision register to track the work, not as a mandatory question-by-question discussion sequence. Do not expand every topic to completion before recording the useful result. Leave details open when implementation evidence is needed, with the reason and a concrete point for revisiting them.
+- Distinguish the user's accepted decisions, the agent's choices within authorized scope, proposals, and experimentally verified behavior. Do not present an untested decision as a verified guarantee.
 
 ## Work from the current design state
 
@@ -26,4 +34,4 @@ When an accepted decision is ready for code implementation within the requested 
 - Record the issue ID/link beside the corresponding implementation item in the existing plan or register. Keep implementation status separate from architectural acceptance.
 - If Linear is unavailable, provide a ready-to-publish draft and leave publication explicitly pending. Do not fabricate IDs or statuses.
 
-Finish with the decisions changed, open questions, validation performed, and implementation issues created or updated. Apply the shared tool-improvement review when the work yielded reusable procedures or scripts.
+Finish with the decisions changed, autonomous choices, consequential open questions, validation performed, and implementation issues created or updated. Apply the shared tool-improvement review when the work yielded reusable procedures or scripts.

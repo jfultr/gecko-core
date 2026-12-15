@@ -2,9 +2,9 @@
 
 October 28, 2026 · status: research, not an accepted architectural decision
 
-Diagnostic-task terminology below uses the current term Inspection for readability. At the research date, the former Axis concept had just been split into a separately named task and environment Capabilities; the task was renamed Inspection on December 7, 2026. Questions and alternatives retain their research-time scope; subsequent accepted decisions are recorded in the [model](../model.md) and [history](../history.md).
+Diagnostic-task terminology below uses the current term Inspection for readability. At the research date, the former Axis concept had just been split into a separately named task and environment Capabilities; the task was renamed Inspection on December 7, 2026. Questions and alternatives retain their research-time scope; subsequent accepted decisions are recorded in the [model](../spec/model.md) and [history](../spec/history.md).
 
-[D2 plan](../work-plan.md) · [Current Gecko / Inventory model](../model.md) · [Current Operation contract](../../../docs-modules/operation/spec/model.md)
+[D2 plan](../spec/status.md) · [Current Inventory model](../spec/model.md) · [Current Operation contract](../../operation/spec/model.md)
 
 ## Question and Brief Conclusion
 

@@ -2,7 +2,7 @@
 
 December 9, 2026 · step D2 · status: A1 accepted; parts of A2, A3, B1, B2, C1, C2, C3, C4, D1, D2, D3, E1, E2, and F3 accepted; other decisions open
 
-[Model](model.md) · [Scenario](scenario.md) · [Mesh / App requirements](../1-mesh-app/lower-level-requirements.md) · [Development cycle](../development-cycle.md)
+[Inventory model](model.md) · [Gecko runtime model](../../../docs/2-gecko-inventory/model.md) · [Scenario](../scenario.md) · [Mesh / App requirements](../../../docs/1-mesh-app/lower-level-requirements.md) · [Development cycle](../../../docs/development-cycle.md)
 
 ## D2 Progress
 
@@ -31,7 +31,7 @@ Updated December 9, 2026. Of 21 plan items, **1 is accepted at the model level, 
 | E3 | Information for planning and readiness | Open | Refine the boundary between Inspection measurements and composition readiness conclusions |
 | F1 | Near-term scope and 1.x horizon | Open | Consider §5 candidates and define obligations and directions |
 | F2 | End-to-end architecture review | Open | Walk through the scenario and variants using agreed A–E contracts |
-| F3 | Future implementation tasks | Partially accepted | Operation is in the [foundational module catalog](../core-modules.md); Inventory has its own development and version line, with Reconnaissance and Inspections inside it and Gecko integration as a dependent task. Concrete packages and validation criteria remain to be defined |
+| F3 | Future implementation tasks | Partially accepted | Operation is in the [foundational module catalog](../../../docs/core-modules.md); Inventory has its own development and version line, with Reconnaissance and Inspections inside it and Gecko integration as a dependent task. Concrete packages and validation criteria remain to be defined |
 | F4 | Passing requirements down | Open | Consolidate active rules and prepare D3–D4 requirements |
 
 After every accepted decision, update the corresponding row and §4.1 details. Preserve reasons and alternatives in [history](history.md); active rules belong in the model or contract. The next planned block is **A2–A3: remaining data lifecycles and responsibility map**, using the accepted public contract surface.
@@ -44,13 +44,13 @@ Develop the entire layer in terms of responsibilities and relationships. For the
 
 At this pass, evidence consists of scenario and contract consistency. Performance, transport guarantees, and recovery guarantees are validated by experiments after descending. Each significant assumption receives a validation method and return step. Language, SDK, storage, exact keys, numeric limits, and the full message set need selection now only if they change an architectural boundary.
 
-Common lifecycle, API, and accounting design questions are owned by the [Operation register](../../docs-modules/operation/spec/status.md). B2, B4, C4, and D2–D3 here refine Inspection use of that contract, domain facts/resources, and integration requirements; they do not maintain a second common design.
+Common lifecycle, API, and accounting design questions are owned by the [Operation register](../../operation/spec/status.md). B2, B4, C4, and D2–D3 here refine Inspection use of that contract, domain facts/resources, and integration requirements; they do not maintain a second common design.
 
-This file defines work order. Active rules reside in the model and domain contracts. A question or alternative in the plan does not itself become an accepted decision.
+This file tracks Inventory decisions and the D2 work order, including Gecko integration. Active rules reside in the [Inventory contract](model.md) and the [Gecko runtime model](../../../docs/2-gecko-inventory/model.md).
 
 ## 2. Basis and Scenarios
 
-The basis is already selected: [Gecko starts → Reconnaissance starts Inspections → Inspections report results → Reconnaissance derives public subject information and selects subsequent checks → a client connects and observes](scenario.md). The main scenario needs no direct Inspection call; this is a design lens, not a restriction on callers or the Inspection API. Explicit invocation and management are scenario variants, illustrated with developer tooling. Gecko's state exposes current Inspection work; absence of work does not imply complete information. This plan introduces no mandatory Init/Postinit boundary.
+The basis is already selected: [Gecko starts → Reconnaissance starts Inspections → Inspections report results → Reconnaissance derives public subject information and selects subsequent checks → a client connects and observes](../scenario.md). The main scenario needs no direct Inspection call; this is a design lens, not a restriction on callers or the Inspection API. Explicit invocation and management are scenario variants, illustrated with developer tooling. Gecko's state exposes current Inspection work; absence of work does not imply complete information. This plan introduces no mandatory Init/Postinit boundary.
 
 One main scenario is sufficient to begin. Review it with short variants touching different boundaries:
 
@@ -75,7 +75,7 @@ A–F denote architectural development branches. They define work and possible d
 
 | ID | Decision needed | Outcome |
 |---|---|---|
-| A1 | Accepted: Inspection is a diagnostic task; Capability is an environment execution possibility; Inspection runs obtain supporting or refuting facts without a required one-to-one mapping | Distinct definitions and corrected model and glossary examples; active rule in model §2.1 |
+| A1 | Accepted: Inspection is a diagnostic task; Capability is an environment execution possibility; Inspection runs obtain supporting or refuting facts without a required one-to-one mapping | Distinct definitions and corrected model and glossary examples. See [Gecko runtime §2.1](../../../docs/2-gecko-inventory/model.md#21-capability-and-inspection) |
 | A2 | Boundaries of Gecko, Inventory, its typed inputs and Subject Records, Reconnaissance, an available Inspection, its Strategy and Primitives, an individual run, and an advertised Capability | Entity map, identifier ownership, and lifecycle responsibility |
 | A3 | Which responsibilities belong to Gecko, Inventory and its Reconnaissance Policy, Inspection, or lower-level executors and adapters | Logical component and interaction map; future task boundaries |
 
@@ -119,7 +119,7 @@ A–F denote architectural development branches. They define work and possible d
 | D2 | How explicit request and management, run identity, report reading, and automatic result observation relate | A domain profile of the common operation protocol, including `request_id` conflict, unavailable reports, and eventual access policy |
 | D3 | How a client obtains current state and continues observation on late connection and reconnection | Requirements for read/subscription reconciliation, snapshot order, and gap disclosure |
 
-**Dependency:** A, B, C. **Done when:** client actions and the meaning of each response can be described without selecting concrete Zenoh keys. Use the [Operation module contract](../../docs-modules/operation/spec/model.md); transport guarantees are passed to U2/U1 for validation.
+**Dependency:** A, B, C. **Done when:** client actions and the meaning of each response can be described without selecting concrete Zenoh keys. Use the [Operation module contract](../../operation/spec/model.md); transport guarantees are passed to U2/U1 for validation.
 
 ### E. Domain Checks and Lower-Level Boundaries
 
@@ -159,7 +159,7 @@ A short decision record is sufficient: **ID → question → significant alterna
 
 ### 4.1. Accepted Parts of Decisions
 
-The October–December decisions established the diagnostic task, its run identity, input forms, internal Strategy and Primitive, Reconnaissance Policy, and Primitive Fact meaning. At the time the task was called Inspection, and Reconnaissance was treated as the versioned subsystem. On December 7, [Inventory and Inspection](history.md#2026-12-07-inventory-and-inspection-boundaries) replaced that boundary and vocabulary: Inventory is the versioned subsystem, Reconnaissance is its active selector and Subject Record writer, and Inspection is the addressable task. The [current model](model.md#3-inventory-reconnaissance-and-inspection) owns the active rules; [decision history](history.md) preserves the earlier terms and alternatives. A partial decision does not close its entire block.
+The October–December decisions established the diagnostic task, its run identity, input forms, internal Strategy and Primitive, Reconnaissance Policy, and Primitive Fact meaning. At the time the task was called Inspection, and Reconnaissance was treated as the versioned subsystem. On December 7, [Inventory and Inspection](history.md#2026-12-07-inventory-and-inspection-boundaries) replaced that boundary and vocabulary: Inventory is the versioned subsystem, Reconnaissance is its active selector and Subject Record writer, and Inspection is the addressable task. The [current model](model.md#1-inventory-reconnaissance-and-inspection) owns the active rules; [decision history](history.md) preserves the earlier terms and alternatives. A partial decision does not close its entire block.
 
 | ID | Accepted at the model level | Remaining open questions |
 |---|---|---|
@@ -178,7 +178,7 @@ The October–December decisions established the diagnostic task, its run identi
 | E1 | Camera discovery and an addressed camera check share one Inspection with no input, Search Scope, or a specific source address; search and focused Strategies can reuse an address-check Primitive; a candidate timeout Fact may remain transient without a public Camera record or individual historical entry | Remaining minimum check profiles; Camera Inspection results, supported search areas, applicability, and success criteria |
 | E2 | Inventory's Inspection executor owns domain orchestration; Gecko controls resource grants and provides adapters; adapters perform technical actions and release resources they acquire | Concrete adapter operations, busy-resource admission and sharing, cancellation and shutdown propagation, and failure mapping |
 
-Scenario review: [a public Device update satisfies the next check's conditions, a Strategy needs subject information, and an explicit caller changes current work](scenario.md). At U2, validate in code that Reconnaissance can start an applicable check from a partial Inspection result, a client can observe without direct invocation, a blocked accepted run ends with partial results, any later attempt has a new identity, and explicitly requested chains appear in Gecko state under the same rules. This is a model decision without an experiment so far.
+Scenario review: [a public Device update satisfies the next check's conditions, a Strategy needs subject information, and an explicit caller changes current work](../scenario.md). At U2, validate in code that Reconnaissance can start an applicable check from a partial Inspection result, a client can observe without direct invocation, a blocked accepted run ends with partial results, any later attempt has a new identity, and explicitly requested chains appear in Gecko state under the same rules. This is a model decision without an experiment so far.
 
 ## 5. The 1.x Horizon
 
@@ -196,9 +196,9 @@ Mandatory current protocol properties, including safe retries and behavior after
 
 ## 6. Documents and Future Delegation
 
-After development, the model contains an entity and responsibility map, concise accepted rules, and links. Move a detailed contract to a separate file when its size justifies it. Expected contract areas: Inspection execution, public subject information and Gecko state, and client interactions. Create files as content develops; format requirements down and return questions under the [cycle rules](../development-cycle.md#32-level-file-format).
+After development, the model contains an entity and responsibility map, concise accepted rules, and links. Move a detailed contract to a separate file when its size justifies it. Expected contract areas: Inspection execution, public subject information and Gecko state, and client interactions. Create files as content develops; format requirements down and return questions under the [cycle rules](../../../docs/development-cycle.md#32-level-file-format).
 
-The first approved foundational module is [Operation](../core-modules.md), shared by Inventory Inspection runs and App operations. Inventory is an independently developed and versioned domain subsystem, with Gecko runtime integration depending on its compatible public contract. Its design and prototyping can proceed before D2 is complete; integration validation remains part of U2/U1. Possible implementation packages follow the branches but are refined after A3: typed inputs and Subject Records; Reconnaissance Policy and Inspection catalog; Inspection integration with Operation and run relationships; Gecko state, API, and observation; domain Inspections and adapters; integration checks. These are responsibility-area candidates rather than approved code packages.
+The first approved foundational module is [Operation](../../../docs/core-modules.md), shared by Inventory Inspection runs and App operations. Inventory is an independently developed and versioned domain subsystem, with Gecko runtime integration depending on its compatible public contract. Its design and prototyping can proceed before D2 is complete; integration validation remains part of U2/U1. Possible implementation packages follow the branches but are refined after A3: typed inputs and Subject Records; Reconnaissance Policy and Inspection catalog; Inspection integration with Operation and run relationships; Gecko state, API, and observation; domain Inspections and adapters; integration checks. These are responsibility-area candidates rather than approved code packages.
 
 Each coding-agent task must contain:
 
