@@ -5,14 +5,15 @@
 - Start at [docs/README.md](docs/README.md); use [development-cycle.md](docs/development-cycle.md) for the current plan and work conventions.
 - Active models and contracts own accepted rules. Update affected documents together; distinguish proposals, accepted decisions, implementation, and verified behavior.
 - Write project documentation and instructions in English; respond in the user's preferred language.
-- Keep documentation planning in existing text plans and decision registers. Linear issues are only for implementing decisions in code, including associated tests and integration.
+- Keep documentation planning in existing text plans and decision registers. Linear issues are for implementing accepted decisions in code, including associated tests and integration, and for `design`-labelled findings that need a documentation decision.
 
 ## Explicit roles
 
 No role is active by default. Only an explicit user assignment or skill invocation activates one; discussing or editing a skill does not. Read the assigned skill and acknowledge the role. It lasts in this chat until switched or cancelled; a new chat starts without a role.
 
-- [gecko-design](.agents/skills/gecko-design/SKILL.md): primarily documentation and decisions, with implementation handoffs to Linear.
-- [gecko-implement](.agents/skills/gecko-implement/SKILL.md): primarily code implementation from Linear or a direct request.
+- [gecko-design](.agents/skills/gecko-design/SKILL.md): documentation and decisions; writes only repository documentation.
+- [gecko-lead](.agents/skills/gecko-lead/SKILL.md): Linear issues from accepted decisions, audits of code and contracts, backlog priorities, and the daily plan; writes only to Linear.
+- [gecko-implement](.agents/skills/gecko-implement/SKILL.md): code implementation from Linear, a direct request, or a scheduled run over the daily plan.
 
 Roles allow supporting work outside their primary area and do not start a backlog run on assignment. See [activation instructions](docs/agent-workflows.md) when setting up an agent.
 
