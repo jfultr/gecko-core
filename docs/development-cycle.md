@@ -1,6 +1,6 @@
 # Gecko: Development Cycle Progress
 
-Version 0.26 · December 9, 2026
+Version 0.27 · December 16, 2026
 
 [Cycle and concepts](0-concepts/index.md#12-development-cycle) · [Mesh / App](1-mesh-app/model.md) · [Foundational modules](core-modules.md)
 
@@ -94,6 +94,7 @@ Earlier diagnostic-task references use the current Inspection term for readabili
 
 | Date | Step | Change and evidence | Next action |
 |---|---|---|---|
+| 2026-12-16 | D2 · Gecko runtime | Accepted the [lightweight Gecko Core dependency boundary](2-gecko-inventory/model.md#11-lightweight-gecko-core) at the model level. Execution environments and Docker remain open. | At U2, install and start Gecko Core on a host without processing libraries. Verify that the management API remains available and reports the missing dependency when an affected Inspection is requested. |
 | 2026-12-09 | D2: parts of A3 and E2 | [Model revision 0.34](../docs-modules/inventory/spec/model.md#1-inventory-reconnaissance-and-inspection) assigns Inspection execution to Inventory, common run mechanics to Operation, environment and resource grants to Gecko, and technical actions and acquired-resource release to adapters. [History](../docs-modules/inventory/spec/history.md#2026-12-09-inspection-execution-ownership) records alternatives. Model decision without an experiment | Define Gecko/Inventory compatibility and concrete resource, adapter, and cancellation contracts; validate at U2 |
 | 2026-12-08 | D2: parts of A3 and C4 | [Model revision 0.33](../docs-modules/inventory/spec/model.md#2-public-inventory-contract) keeps Inventory authoritative for its current state and makes Zenoh Storage optional for persistence. A client acknowledgment means applied in current state, without a per-change durability promise. [History](../docs-modules/inventory/spec/history.md#2026-12-08-optional-inventory-persistence-boundary) records the boundary. Model decision without an experiment | Define optional restoration and Storage-unavailable behavior within Inventory; continue Gecko/Inventory compatibility and A3 responsibility map |
 | 2026-12-08 | D2: parts of A2, A3, C1–C4, D1–D3 | [Model revision 0.32](../docs-modules/inventory/spec/model.md#2-public-inventory-contract) defines the public Inventory action surface, live user Input changes with stable identity and revision, Reconnaissance re-evaluation, and a fixed Inspection catalog. The [decision history](../docs-modules/inventory/spec/history.md#2026-12-08-public-inventory-actions-and-live-input-revision) records alternatives. Model decision without an experiment | Define Input and Subject Record lifecycle, persistence, and restart behavior; validate revision-aware updates at U2 |

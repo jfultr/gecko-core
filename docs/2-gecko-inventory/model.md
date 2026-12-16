@@ -1,6 +1,6 @@
 # Gecko Runtime
 
-Gecko sections of D2 model revision 0.34 · December 9, 2026
+Gecko runtime model revision 0.35 · December 16, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Inventory](../../docs-modules/inventory/README.md) · [D2 plan](../../docs-modules/inventory/spec/status.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
 
@@ -9,6 +9,14 @@ Gecko sections of D2 model revision 0.34 · December 9, 2026
 The user starts Gecko runtime instances on available machines and platforms. Gecko exposes Inventory, Capabilities, processing implementations, and connected services through its instance API. Gecko instances that can reach one another form a Mesh. Supported connection checks provide bandwidth and latency measurements.
 
 “The Gecko project” refers to the whole system, while “a Gecko instance” refers to a particular runtime. A machine provides the environment for Gecko. This document does not constrain the number of instances on one machine.
+
+### 1.1. Lightweight Gecko Core
+
+**Accepted at the model level.** Gecko Core is the minimal management part of a Gecko instance. It must install, start, and serve the instance management API on a supported host even when the host cannot run any App. Its installation and startup must be independent of processing frameworks and libraries such as GStreamer, CUDA, TensorRT, DeepStream, and OpenVINO.
+
+Each implementation of a Line, Block provider, or [Inspection](../../docs-modules/inventory/spec/model.md#3-purpose-and-invocation-form) requires its processing dependencies in its own execution environment. When a dependency is missing, Gecko Core must remain available, report the limitation for the affected work, and continue to support unrelated work.
+
+**Open questions.** Which components ship with Gecko Core? How are execution environments supplied, prepared, shared, and isolated? Where are the process boundaries, how does Gecko Core communicate with the components it manages, and what role, if any, should Docker play in running those components or Gecko Core itself?
 
 ## 2. Capabilities and Execution Requirements
 
