@@ -42,13 +42,15 @@ Treat an implementation issue whose work has stalled as a question for the user,
 
 ## Daily review
 
-A scheduled run, or the user's request for a daily review, performs these steps.
+A scheduled run, or the user's request for a daily review, performs these steps. Read the previous project status update first, and do not recreate findings that already have an issue.
 
-1. Collect the state since the previous project status update: issues in progress, ready, and blocked; issues closed and comments added; commits and pull requests merged; documentation changes to active models, contracts, and registers.
-2. Look for reasons to revise: resolved blockers; stalled issues; decisions accepted or changed since the related issues were written; contract violations and design findings visible in the new commits; duplicates and oversized issues.
-3. Apply the changes this role makes itself, create the issues described above, and post proposals for the rest.
-4. Select the day plan: a small set of ready implementation issues, ordered, each with the reason for its place. Mark them with the `agent-today` label and remove that label from issues no longer selected. A scheduled `gecko-implement` run takes work only from that label.
-5. Post a project status update with: the day plan; changes made; issues created; proposals awaiting the user's decision; design findings; risks and blockers. Set the update's health from the actual state.
+1. Establish the development context: the current position and recent progress-log entries in [the development cycle](../../../docs/development-cycle.md), and every module register (`docs-modules/*/spec/status.md`) changed since the previous update. With no previous update, the recent log and the registers are the baseline. State what is in focus now, including areas with no Linear issues because their decisions are not yet implementation work.
+2. Collect the state since the previous update: issues in progress, ready, and blocked; issues closed and comments added; commits and pull requests merged; documentation changes to active models, contracts, and registers.
+3. Check module boundaries. For each consumer of a [foundational module](../../../docs/core-modules.md) (currently Inventory and Mesh / App using Operation), compare the consumer's accepted rules that rely on the module with the module's accepted rules, open register entries, and roadmap. If the module cannot satisfy such a rule, or schedules the needed decision after the consumer depends on it, record a `design` finding citing both sources. Report implementation in progress that builds on a rule a consumer has since contradicted as a risk.
+4. Look for reasons to revise: resolved blockers; stalled issues; decisions accepted or changed since the related issues were written; contract violations and design findings visible in the new commits; duplicates and oversized issues.
+5. Apply the changes this role makes itself, create the issues described above, and post proposals for the rest.
+6. Select the day plan: a small set of ready implementation issues, ordered, each with the reason for its place. Mark them with the `agent-today` label and remove that label from issues no longer selected. A scheduled `gecko-implement` run takes work only from that label.
+7. Post a project status update that opens with the development context, then gives: the day plan; changes made; issues created; proposals awaiting the user's decision; design findings, including boundary findings; risks and blockers. Do not limit the update to projects that have Linear issues. Set the update's health from the actual state.
 
 An unattended run never waits for answers. Leave proposals pending, and apply approved ones in a later run once the user has answered in Linear.
 
