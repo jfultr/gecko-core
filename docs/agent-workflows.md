@@ -26,5 +26,5 @@ Issues reference the decisions they implement by path and ID; documentation does
 
 ## Scheduled runs
 
-A daily schedule runs `gecko-lead` first and `gecko-implement` after it. The lead run reviews the backlog, labels the day's issues `agent-today`, and posts the plan as a Linear project status update; the implementation run takes only those issues, opens pull requests, and never merges. Each run starts in a new chat, so its prompt must assign the role explicitly. The schedule's environment needs the repository and the Linear connector.
+A daily schedule runs `gecko-lead` first and `gecko-implement` after it. The lead run reviews the development context, module boundaries, and backlog, labels the day's issues `agent-today`, and posts the plan with the development context as a Linear project status update; the implementation run takes only those issues, opens pull requests, and never merges. Each run starts in a new chat, so its prompt must assign the role explicitly. The schedule's environment needs the repository and the Linear connector.
 
