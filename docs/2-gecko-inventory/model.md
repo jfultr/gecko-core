@@ -1,6 +1,6 @@
 # Gecko Runtime
 
-Gecko runtime model revision 0.35 · December 16, 2026
+Gecko runtime model revision 0.38 · December 17, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Inventory](../../docs-modules/inventory/README.md) · [D2 plan](../../docs-modules/inventory/spec/status.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
 
@@ -16,7 +16,44 @@ The user starts Gecko runtime instances on available machines and platforms. Gec
 
 Each implementation of a Line, Block provider, or [Inspection](../../docs-modules/inventory/spec/model.md#3-purpose-and-invocation-form) requires its processing dependencies in its own execution environment. When a dependency is missing, Gecko Core must remain available, report the limitation for the affected work, and continue to support unrelated work.
 
-**Open questions.** Which components ship with Gecko Core? How are execution environments supplied, prepared, shared, and isolated? Where are the process boundaries, how does Gecko Core communicate with the components it manages, and what role, if any, should Docker play in running those components or Gecko Core itself?
+**Open questions.** Which [proposed responsibilities](#13-preliminary-gecko-core-composition) belong in Core? Which components ship together? How does Core communicate with the components it manages?
+
+### 1.2. Docker for Processing Components
+
+**Accepted at the model level for 1.0.0.** Gecko delivers the processing components it manages exclusively as Docker images and runs them only in Docker containers. This applies to processing code used by Lines, managed Block providers, and Inspections. Gecko Core may run natively. Gecko places no packaging requirements on [external services it only consumes](../1-mesh-app/model.md#34-execution-boundaries).
+
+Each implementation supplies its processing libraries in its image and declares its host requirements. Gecko checks host compatibility, including architecture, hardware, and drivers where applicable. For example, a host installation of TensorRT neither replaces the image's TensorRT nor forms a prerequisite for it. A single execution path avoids maintaining a second set of dependency checks for native installations.
+
+Gecko prepares images on request. Discovering a GPU alone never triggers an image download. If Docker is unavailable, Core reports the limitation for affected work and keeps the management API available.
+
+**Open questions.** During D2–D4, determine how processing code maps to images, containers, and processes, including how to handle Points with incompatible dependencies. A Line need not have a dedicated image. Image distribution, versioning, reuse, and cleanup remain open.
+
+### 1.3. Preliminary Gecko Core Composition
+
+**Proposal for discussion.** The following nine areas describe what Gecko Core could provide. Their final scope, module boundaries, and packaging remain open.
+
+| Area | Proposed responsibility |
+|---|---|
+| Identity | Identify the Gecko instance. |
+| Communication | Connect the instance to the Mesh through Zenoh. |
+| API | Expose the instance management interface. |
+| Inventory | Provide environment information and coordinate checks through the [Inventory subsystem](#3-inventory-reconnaissance-and-inspection). |
+| Configuration | Store instance settings and state. |
+| Process Management | Manage executors and containers. |
+| Resource Management | Control access to resources. |
+| App Management | Manage the [local App lifecycle](../1-mesh-app/model.md#41-app-responsibilities). |
+| Diagnostics | Report Core's own status, errors, and logs. |
+
+[Inventory](../../docs-modules/inventory/spec/model.md#1-inventory-reconnaissance-and-inspection) retains its own contract and versioning. [Operation](../core-modules.md#core-op-boundary-and-work) remains a separate foundational dependency.
+
+### 1.4. Gecko Restart and Node Presence
+
+**Accepted at the model level for 1.0.0.**
+
+- Docker handles Gecko restarts through the restart policy of the Gecko container.
+- Each Gecko node (one runtime instance) uses a single Zenoh session and declares a Zenoh liveliness token for the node on that session.
+
+All other startup and shutdown decisions remain open.
 
 ## 2. Capabilities and Execution Requirements
 

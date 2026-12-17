@@ -1,12 +1,12 @@
 # Gecko / Inventory: Architectural Development Plan
 
-December 9, 2026 · step D2 · status: A1 accepted; parts of A2, A3, B1, B2, C1, C2, C3, C4, D1, D2, D3, E1, E2, and F3 accepted; other decisions open
+December 17, 2026 · step D2 · status: A1 accepted; parts of A2, A3, B1, B2, C1, C2, C3, C4, D1, D2, D3, E1, E2, and F3 accepted; other decisions open
 
 [Inventory model](model.md) · [Gecko runtime model](../../../docs/2-gecko-inventory/model.md) · [Scenario](../scenario.md) · [Mesh / App requirements](../../../docs/1-mesh-app/lower-level-requirements.md) · [Development cycle](../../../docs/development-cycle.md)
 
 ## D2 Progress
 
-Updated December 9, 2026. Of 21 plan items, **1 is accepted at the model level, 14 are partially accepted, and 6 are open**. This tracks architectural development; implementation and experimental validation are recorded on the upward pass.
+Updated December 17, 2026. Of 21 plan items, **1 is accepted at the model level, 14 are partially accepted, and 6 are open**. This tracks architectural development; implementation and experimental validation are recorded on the upward pass.
 
 “Partially accepted” means part of a decision is already established in the model and remaining questions are listed in [§4.1](#41-accepted-parts-of-decisions). “Open” means the item is not yet fully developed and no separate decision for it is recorded in this plan; previously accepted model rules and Mesh / App requirements still apply.
 
@@ -27,7 +27,7 @@ Updated December 9, 2026. Of 21 plan items, **1 is accepted at the model level, 
 | D2 | Run invocation and management | Partially accepted | The main client scenario observes automatic work without a direct call; explicit invocation and management use the same Inspection/run contract and are not developer-only; `operation.id` identifies each Inspection run. Complete the acceptance, reading, observation, cancellation, retry, and access policy profile |
 | D3 | Late connection and reconnection | Partially accepted | Clients can read and observe stored Inputs, Subject Records, Inspection runs, and current work; the fixed catalog needs only reading. Define reconciliation of reading and subscribing, snapshot order, and disclosure of gaps |
 | E1 | Minimum check set | Partially accepted | One Camera Inspection covers general discovery, scoped discovery, and a specific source address; search and focused Strategies can reuse an address-check Primitive, whose timeout Fact need not create a public Camera record or individual historical entry. Select remaining domain profiles for discovery, access or environment, and load; define results and criteria |
-| E2 | Lower-level contracts | Partially accepted | Inventory owns the Inspection executor and domain work; Gecko provides the environment and controls resource grants; adapters perform concrete actions and release what they acquire. Define adapter interfaces, resource admission and sharing, cancellation and shutdown propagation, and failure mapping |
+| E2 | Lower-level contracts | Partially accepted | Inventory owns the Inspection executor and domain work. Gecko provides the environment and controls resource grants. Adapters perform concrete actions and release what they acquire. Identify the processing components covered by [Gecko's Docker rule](../../../docs/2-gecko-inventory/model.md#12-docker-for-processing-components) and define adapter interfaces, resource admission and sharing, cancellation and shutdown propagation, and failure mapping |
 | E3 | Information for planning and readiness | Open | Refine the boundary between Inspection measurements and composition readiness conclusions |
 | F1 | Near-term scope and 1.x horizon | Open | Consider §5 candidates and define obligations and directions |
 | F2 | End-to-end architecture review | Open | Walk through the scenario and variants using agreed A–E contracts |
