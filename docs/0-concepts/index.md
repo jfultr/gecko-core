@@ -1,6 +1,6 @@
 # Gecko — Concept Map
 
-Version 0.12 · December 7, 2026
+Version 0.13 · December 19, 2026
 
 This document establishes a shared vocabulary for designing the first versions of Gecko. An App defines a shared experience for working on a task, from available capabilities to a verifiable result. The other concepts describe processing, its execution, supported connections, and dependencies on shared services. API formats, configuration formats, and concrete implementation mechanisms will be chosen separately.
 
@@ -71,6 +71,26 @@ Development follows a **downward requirements pass, then an upward experimental 
 The initial Mesh / App pass fixes scope and required behavior. It does not require every format, storage mechanism, timeout or transport setting to be settled before descending. Those questions are kept in a **separate return list**, refined when development comes back to Mesh / App. Lower levels still define the concrete contracts needed for their own experiments. A design decision, an experiment and an implemented capability have distinct statuses; completion is supported by evidence rather than inferred from a document being written.
 
 The [development progress document](../development-cycle.md) records the current position, downward and upward milestones, evidence, and the separate Mesh / App return list. It is the current plan; earlier architecture discussion plans remain historical context.
+
+### 1.3. Efficient Access to Observations
+
+**Design proposal.** An App can use three complementary mechanisms to answer a question about a video stream. These are design choices within an App. They introduce no new runtime entities or requirements for 1.0.0.
+
+A camera link limits how much video can travel. A vision-language model (VLM) has a separate limit on how much footage it can examine within a time, compute, and context budget. A compact representation can help with both when it also points back to the observations it describes.
+
+| Mechanism | Question | Example |
+|---|---|---|
+| Semantic compression | What information is worth storing or transmitting for this task? | Send tracks and clip embeddings over a constrained link while retaining recent video locally. |
+| Semantic indexing | Where should the consumer look more closely? | Map a query to candidate sources, time ranges, and regions of interest using those tracks and embeddings. |
+| Instrumentation | Which available tool can obtain the missing evidence? | Let an agent invoke a detector, tracker, or pose estimator on selected frames and request a clip when the result is ambiguous. |
+
+The index acts as a map of the video. An agent can navigate it through search results without interpreting the encoder’s vectors directly. Keeping both the index and the full archive can increase storage while reducing the amount of video the VLM examines.
+
+**Example.** An engineer asks when a worker dropped a part during a lift. Tracking and embedding Points in a Line produce records linked to the source and time interval. A search returns candidate lifts. The agent requests a closer look at hand and part motion around each candidate, then retrieves short clips for ambiguous cases. A View can show the same intervals and supporting frames to the engineer. If a Line depends on an inference provider, an Anchor describes that dependency under the relevant Block contract.
+
+A missed track can hide a drop. When coverage is poor, the consumer can widen the time range or inspect the source directly. If the footage has expired, the result should distinguish insufficient evidence from a confirmed absence of events.
+
+**Evaluation.** Compare against uniform video sampling on the same labeled recordings. At comparable event recall, measure bytes transferred and stored, video seconds sent to the VLM, and end-to-end latency. Account for the cost of building the index separately from the cost of each query so that one-off and repeated searches can be compared.
 
 ## 2. Fifteen Core Terms
 
