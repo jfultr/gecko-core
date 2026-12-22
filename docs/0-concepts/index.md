@@ -1,6 +1,6 @@
 # Gecko — Concept Map
 
-Version 0.13 · December 19, 2026
+Version 0.14 · December 19, 2026
 
 This document establishes a shared vocabulary for designing the first versions of Gecko. An App defines a shared experience for working on a task, from available capabilities to a verifiable result. The other concepts describe processing, its execution, supported connections, and dependencies on shared services. API formats, configuration formats, and concrete implementation mechanisms will be chosen separately.
 
@@ -10,7 +10,7 @@ The sources are the conversations [“Gecko and Kubernetes Comparison”](https:
 
 The Mesh exchanges facts and capabilities without centralized management and exposes available facts during discovery. Pub/sub is an architectural foundation; the broker's role and minimum requirements are defined at Mesh level. Init and Postinit describe discovery without a mandatory complete-collection boundary; Build prepares a selected revision, and Activation separately permits operational execution. App denotes the composition, not a stage. Placement options, responsibility distribution, and open questions are defined in [Mesh / App](../1-mesh-app/model.md). The Planner is an external App construction system; in the first version, the Gecko that created an App performs App Authority and Coordinator responsibilities for operations requiring coordination. Update and message delivery mechanisms belong to the broker; domain contracts belong to the relevant Gecko layers.
 
-These questions refine implementation while preserving the foundation: Gecko exposes [Inventory](../../docs-modules/inventory/README.md) and advertises Capabilities from applicable information. An App defines a shared experience for evaluating a task using Mesh capabilities regardless of interaction mechanism; Lines define execution boundaries; Points organize processing and declare control/view/trace capabilities; Views present an App to users; Edges define supported connections; Blocks are defined by domain contracts; Anchors describe Line dependencies on their providers. Provider preparation is a separate optional capability that does not change a Block’s contract.
+Gecko exposes [Inventory](../../docs-modules/inventory/README.md) and advertises Capabilities from applicable information. An App defines a shared experience for evaluating a task using Mesh capabilities regardless of interaction mechanism. Lines define execution boundaries. Points declare data, control, view and trace interfaces. Edges define supported connections. Blocks have domain contracts, and Anchors describe Line dependencies on their providers. Provider preparation is a separate optional capability that leaves the Block contract unchanged. Views present an App to users.
 
 **Related documents:**
 
@@ -18,8 +18,11 @@ These questions refine implementation while preserving the foundation: Gecko exp
 2. [Gecko runtime](../2-gecko-inventory/model.md) / [Inventory](../../docs-modules/inventory/README.md)
 3. [Line / Point / Edge / View](../4-line-point-edge-view/model.md)
 4. [Block / Anchor](../3-block-anchor/model.md)
+5. [Semantic](../../docs-modules/semantic/README.md)
 
 ## 1. Core Idea
+
+Gecko aims to continuously translate video, audio and other sensor streams into a [formal language describing the observed world](#14-semantic-streams). An agent can explain an event and an algorithm can detect it using the same evidence. The development goal in [§1.2](#12-development-cycle) measures how quickly a user can turn such a task into verified functionality.
 
 The user starts [Gecko runtime](../2-gecko-inventory/model.md) instances on available machines and platforms. Gecko exposes Inventory, Capabilities, known processing implementations, and connected services. Gecko instances that can reach one another form a Mesh. Supported connection checks provide bandwidth and latency measurements.
 
@@ -92,7 +95,13 @@ A missed track can hide a drop. When coverage is poor, the consumer can widen th
 
 **Evaluation.** Compare against uniform video sampling on the same labeled recordings. At comparable event recall, measure bytes transferred and stored, video seconds sent to the VLM, and end-to-end latency. Account for the cost of building the index separately from the cost of each query so that one-off and repeated searches can be compared.
 
-## 2. Fifteen Core Terms
+### 1.4. Semantic Streams
+
+For example, a camera observes a person outside a zone and later inside it. A tracking Point relates observations over time. A rule Point can consume those observations and emit an entry event. The App can offer the event to a program and the supporting observations to an agent investigating it. A log is one way to record this stream.
+
+The [Semantic subsystem](../../docs-modules/semantic/spec/model.md) defines the shared language for these claims. Its design allows semantic results to feed further processing alongside video, audio and other typed data. Each App selects the results relevant to its task. The first vocabulary and the role of learned representations remain [open design questions](../../docs-modules/semantic/spec/status.md).
+
+## 2. Core Terms
 
 | Term | Definition | Practical Boundary |
 |---|---|---|
@@ -100,7 +109,8 @@ A missed track can hide a drop. When coverage is poor, the consumer can widen th
 | **[Mesh](../1-mesh-app/model.md)** | A decentralized system for exchanging facts and capabilities among Gecko instances. | Exposes partial discovery results and potential execution locations; supports connection checks and App options without a required main Gecko. A new participant does not change a running composition by itself. |
 | **[App](../1-mesh-app/model.md)** | A composition for a task and a shared experience for interacting with its capabilities, actions, and results. | An external Planner constructs options; Gecko provides validation, startup, observation, and modification regardless of interaction mechanism. The selected option records Lines, Edges, Anchors, Blocks, Views, implementations, and placement. |
 | **[Line](../4-line-point-edge-view/model.md)** | A named processing chain of Points with shared configuration, lifecycle, and diagnostics. | A concrete execution unit: one dedicated process with the Gecko runtime on one Gecko instance. |
-| **[Point](../4-line-point-edge-view/model.md)** | An addressable logical processing group within a Line. | Declares processing interfaces and control/view/trace capabilities; this does not imply an independent process or restart. |
+| **[Point](../4-line-point-edge-view/model.md)** | An addressable logical processing group within a Line. | Declares data, control, view and trace interfaces. The Line owns the process and restart. |
+| **[Semantic](../../docs-modules/semantic/README.md)** | A foundational subsystem defining a shared language for observations and derived claims over time. | Points can consume and produce semantic streams. An App chooses which streams form its results. |
 | **[View](../4-line-point-edge-view/model.md)** | A user-facing representation of an App combining data and state displays with available user actions. | Consists of UI elements explicitly bound to declared App capabilities; a visual representation is not required to access App capabilities and does not define a separate process. |
 | **[Block](../3-block-anchor/model.md)** | A domain service capability defined by a Gecko contract. | A particular service is connected as a Block after contract validation; hardware requirements and startup belong to the provider implementation. Can serve several Lines. |
 | **[Anchor](../3-block-anchor/model.md)** | A Line’s dependency on a shared service, specifying the required contract and the conditions under which the Line can operate. | References a particular Block; records required capabilities, readiness conditions, and behavior when unavailable. |

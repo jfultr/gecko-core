@@ -1,6 +1,6 @@
 # Block and Anchor
 
-Version 0.7 · October 10, 2026
+Version 0.8 · December 18, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md)
 
@@ -57,6 +57,14 @@ A supported implementation describes requirements, installation, parameters and 
 An App saves the selected provider and, where needed, its preparation parameters. Deployment does not become part of the domain contract. Gecko does not have to implement its own container runtime, universal orchestrator, migration, or load balancing. A built-in provider shares resources and the failure risk of the Gecko process; that execution mechanism does not provide process isolation for the Block.
 
 A created provider records its lifecycle owner and dependent consumers. Stopping an App does not automatically stop a shared Block. Reuse, shutdown, and cleanup rules must account for other Apps and Lines; a preparation failure must not delete an external service Gecko does not own.
+
+### 1.3. Semantic Results from Providers
+
+When a Line depends on a Block to produce or interpret [semantic results](../../docs-modules/semantic/spec/model.md), the Block contract describes the result type, its meaning and its correlation with the input. The Anchor states which capabilities and compatible versions the Line requires. A reachable provider may still lack the required result type.
+
+For example, a provider might return boxes in resized image coordinates. The consuming Point needs the coordinate convention and source frame reference to publish observations in the original frame. The contract must make clear who performs that conversion. A provider can also return a semantic result directly. In both cases the [Point](../4-line-point-edge-view/model.md#11-point-contract-data-control-view-and-trace) declares what it publishes.
+
+This boundary allows a local rule Point to derive events without a Block. Specific provider profiles, compatibility checks and error mappings remain open. The [research directions](../../docs-modules/semantic/spec/model.md#4-scope-and-research) introduce no required inference backend.
 
 ## 2. Vocabulary Changes
 

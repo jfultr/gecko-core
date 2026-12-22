@@ -1,6 +1,6 @@
 # Gecko: Development Cycle Progress
 
-Version 0.30 · December 17, 2026
+Version 0.31 · December 18, 2026
 
 [Cycle and concepts](0-concepts/index.md#12-development-cycle) · [Mesh / App](1-mesh-app/model.md) · [Foundational modules](core-modules.md)
 
@@ -14,7 +14,7 @@ Document order establishes the initial investigation route rather than a strict 
 
 | Step | Direction and level | Expected outcome | Status |
 |---|---|---|---|
-| D0 | Goals and concepts | Feature delivery latency definition, version boundaries, and pass rules | Recorded in documents |
+| D0 | Goals and concepts | [Semantic translation goal](0-concepts/index.md#14-semantic-streams), feature delivery latency definition, version boundaries, and pass rules | Recorded in documents |
 | D1 | Down: Mesh / App | 1.0.0 scope, 2.0.0/3.0.0 directions, [requirements on lower levels](1-mesh-app/lower-level-requirements.md), separate return list | Recorded at the model level |
 | D2 | Down: [Gecko runtime](2-gecko-inventory/model.md) / [Inventory](../docs-modules/inventory/README.md) | Typed inputs, accepted subjects, Inspections, Capabilities, and execution requirements | In progress in the [D2 decision register](../docs-modules/inventory/spec/status.md#d2-progress) |
 | D3 | Down: [Line / Point / Edge / View](4-line-point-edge-view/model.md) | Supported processing composition, interfaces, lifecycle, data, diagnostics, and reactions | Not started in this cycle |
@@ -30,7 +30,11 @@ For each step, retain links to document changes, an experiment or code, the obse
 
 Foundational module design and common contracts are owned by each module documentation center. Mesh / App records consumer requirements; its R1–R8 questions concern integration and domain choices, while module design questions belong to the module decision register.
 
-Foundational modules with independent contracts are listed in the [catalog](core-modules.md), with dependencies and work status. Their separate design and prototyping may precede completion of the domain downward pass if the module boundary is accepted; integration checks remain part of the corresponding upward steps. Operation is the first accepted module. This parallel work does not itself change D2–D4 or U4–U1 status.
+Foundational modules with independent contracts are listed in the [catalog](core-modules.md), with dependencies and work status. Once a module boundary is accepted, design and prototyping may proceed alongside the domain downward pass. Integration checks remain part of the corresponding upward steps.
+
+### Parallel work on Semantic
+
+The [Semantic plan](../docs-modules/semantic/spec/status.md) runs alongside D2. Start by reviewing the [zone entry scenario](../docs-modules/semantic/scenario.md), then define and test a minimum contract independently. The [consumer requirements](1-mesh-app/lower-level-requirements.md#semantic) guide later checks at U4–U1 if the selected App uses semantic streams. R2 and R8 retain the choice of local scenario and its acceptance criteria. Recording these boundaries leaves the D2 milestone, the D3–D4 passes and the upward pass unchanged.
 
 ## 2. Remaining Decisions Needed to Make 1.0.0 Specific Enough to Implement
 
@@ -94,6 +98,7 @@ Earlier diagnostic-task references use the current Inspection term for readabili
 
 | Date | Step | Change and evidence | Next action |
 |---|---|---|---|
+| 2026-12-18 | D0–D4 · CORE-SEM | Accepted the [Semantic boundary](../docs-modules/semantic/spec/model.md) and [parallel plan](../docs-modules/semantic/spec/status.md). Recorded the translation goal, optional App results, stream discovery, Point data plane and provider responsibilities. Model decisions only. | Review S1 alongside D2. Collect integration evidence separately under S6. |
 | 2026-12-17 | D2 · Gecko runtime | Accepted [Gecko restart and node presence](2-gecko-inventory/model.md#14-gecko-restart-and-node-presence) for 1.0.0 at the model level. Docker handles container restarts. Each Gecko node uses one Zenoh session and a liveliness token. | Verify both rules at U2. Other startup and shutdown decisions remain open. |
 | 2026-12-17 | D2 · Gecko runtime | Recorded nine areas in the [preliminary Gecko Core composition](2-gecko-inventory/model.md#13-preliminary-gecko-core-composition) for discussion. | Review responsibility boundaries as the execution contracts take shape. Packaging remains open. |
 | 2026-12-17 | D2 · Gecko runtime | Accepted [Docker as the sole delivery and execution mechanism for managed processing components](2-gecko-inventory/model.md#12-docker-for-processing-components) in 1.0.0. Core may run natively. Model decision without an experiment. | Define container boundaries during D2–D4. At U2, verify that discovery alone downloads no image, a requested check can use image-provided libraries absent from the host, and Core remains available when Docker is unavailable. |

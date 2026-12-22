@@ -1,12 +1,12 @@
 # Mesh and App: Architectural Model and Implementation Versions
 
-Document version 0.52 · November 1, 2026
+Document version 0.53 · December 18, 2026
 
 [Glossary](../0-concepts/index.md) · [Goal and development cycle](../0-concepts/index.md#12-development-cycle) · [Plan progress](../development-cycle.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
 
 ## 1. Purpose, Boundaries, and Status
 
-This document defines Mesh / App entities, responsibility, preparation, execution, and observable state. Versions **1.0.0 / 2.0.0 / 3.0.0** denote implementation scope; version **0.52** is the document revision. The text describes intended behavior rather than implemented capabilities.
+This document defines Mesh / App entities, responsibility, preparation, execution, and observable state. Versions **1.0.0 / 2.0.0 / 3.0.0** denote implementation scope. Version **0.53** is the document revision. The text describes intended behavior rather than implemented capabilities.
 
 **1.0.0 — reduce feature delivery latency on one Gecko.** A person, agent, or program can discover capabilities, specify a local composition, validate and prepare it, obtain an observable domain result, change configuration, and repeat validation. App and a minimum Mesh layer are present from the first version. One Gecko can use multiple Devices, execute multiple Lines, and access supported network Cameras and external services. Distributing the managed composition across Gecko instances is outside this version.
 
@@ -290,6 +290,10 @@ Retrying an old request returns the previous operation without resuming domain a
 ### 6.5. Using and Changing a Composition
 
 **1.0.0.** Video, detections, and other domain results are available through participant contracts, including without a screen. A View displays these data, diagnostics, and available actions. Connecting a View does not itself start or stop processing. When combining images and detections, the contract relates them to the corresponding frame. Operation Report describes operation execution rather than replacing the domain data stream.
+
+**Semantic results.** An App may select one or more exposed Point outputs as task results using the [Semantic language](../../docs-modules/semantic/spec/model.md). A program or agent can consume them without a View. If the task calls for a combined stream, the composition includes explicit processing to correlate the inputs. For example, a rule Point can combine two cameras' observations and publish a single stream of zone entries while each camera's observations remain separately addressable where exposed.
+
+Selection defines which results belong to the App. It creates no additional processing endpoint or automatic merge of all streams on a Gecko. The concrete result description and the subset needed for the local scenario remain open under [R1–R2](../development-cycle.md#2-remaining-decisions-needed-to-make-100-specific-enough-to-implement).
 
 Accepting or preparing a new revision does not implicitly switch or restart running processing. **An explicit Stop → preparation → Activation cycle is sufficient for composition changes in 1.0.0.** Supported parameter changes are defined by domain contracts. Arbitrary concurrent preparation and seamless switching are not guaranteed; if a preliminary stop is needed, the participant identifies the affected part and the Planner chooses further action.
 

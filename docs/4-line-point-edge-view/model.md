@@ -1,6 +1,6 @@
 # Line, Point, Edge, and View
 
-Version 0.8 · October 28, 2026
+Version 0.9 · December 18, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Block / Anchor](../3-block-anchor/model.md)
 
@@ -30,17 +30,20 @@ Point addressability allows changing `front_camera.detector.threshold` or inspec
 
 A Line and a GStreamer pipeline also describe different levels. A Line is a Gecko object with a stable name, lifecycle, and dedicated process with the Gecko runtime; a GStreamer pipeline is a concrete implementation of its processing within that runtime. They may correspond directly in the first scenarios.
 
-### 1.1. Point Contract: Control, View, and Trace
+### 1.1. Point Contract: Data, Control, View, and Trace
 
-**Control, data presentation, and tracing are designed alongside processing.** A Point declares its capabilities so that Gecko can expose available data, parameters, commands, and their usage conditions to any App user. These descriptions are part of the Point contract from the first version; specific capability sets depend on the implementation. UI hints describe possible presentation, but access to the contract does not require a visual interface.
+The Point contract describes processing interfaces alongside control, presentation and tracing. Each implementation declares its supported capabilities and conditions of use. Users can access the contract without a visual interface.
 
-| Contract Part | What the Point Declares | Possible UI Elements |
+| Contract Part | What the Point Declares | Example Use |
 |---|---|---|
+| **Data plane** | Typed inputs and outputs, stream meaning, time and correlation requirements | A rule consumes track observations and emits zone entries |
 | **Control plane** | Parameters, types, ranges or choices, available commands, application conditions, and result acknowledgment | Slider, input field, model selector, action button |
 | **View plane** | Available data representations, their formats and meaning: previews, images, detections, tables | VideoView, image viewer, overlay, results table |
 | **Trace plane** | Processing events, errors, durations, metrics, and identifiers relating events to inputs and results | Timeline, latency graph, frame or request path inspector |
 
-A View as an App object is distinct from the view plane: the plane declares available data representations, while a View assembles a user-facing screen from capabilities of all three planes.
+The **data plane** carries processing inputs and results, including video, audio, tensors and [semantic streams](../../docs-modules/semantic/spec/model.md). A Point can consume a semantic stream, produce one, or do both. Its contract identifies the time or input to which a result relates and the references a consumer needs to interpret it. A Line exposes selected Point interfaces under [§2](#2-edges-supported-processing-connections). A decoder can expose video alone. Combining several streams requires explicit processing and supported connections.
+
+For example, a zone entry is a data result. A trace records when the rule ran, and the view plane may offer a timeline of entries. A View assembles such representations and controls into a screen. A consumer can use the entry stream even when no timeline is configured.
 
 The control plane describes whether a change can apply while running, whether it requires rebuilding or restarting the Line, and when it is considered applied. Point commands do not introduce an independent lifecycle: `restart(detector)` does not appear automatically. Lifecycle operations belong to the Line.
 
@@ -50,6 +53,10 @@ The trace plane relates events to a particular Line, Point, and processed frame 
 
 ```text
 Inference Point detector
+
+Data:
+  input: video frames
+  output: detections associated with source frames
 
 Control:
   threshold: number 0…1, change while running
@@ -136,6 +143,10 @@ The dedicated-process rule for a Line does not describe the internals of the Gec
 
 ## 5. Vocabulary Changes
 
+### From Version 0.8 to 0.9
+
+The data plane makes existing Point processing interfaces explicit and includes semantic inputs and outputs. A Line still exposes selected Point interfaces. The [Semantic model](../../docs-modules/semantic/spec/model.md) owns the common language.
+
 ### From Version 0.7 to 0.8
 
 At version 0.8, references used the former D2 level name. Environment Capabilities were distinguished from diagnostic tasks; connection checks obtained evidence without making an advertised Capability a guarantee that a particular connection works. The current level is Gecko / Inventory and the task is Inspection. The earlier Axis name is retained only to explain the vocabulary transition.
@@ -170,7 +181,8 @@ Earlier names Component / Dot correspond to Point only in the context of interna
 ## 6. Open Questions
 
 - Rules for exposing Point interfaces through a Line; the distinction between parameters and control inputs.
-- Formats for control/view/trace declarations, UI hints, and View bindings; View placement and execution.
+- Data plane declarations, type compatibility, synchronization, ordering, gaps and overload policies for supported stream connections.
+- Formats for control/view/trace declarations, UI hints, and View bindings. View placement and execution.
 - Command and change acknowledgments, representation updates, and UI behavior on connection loss.
 - Trace correlation across Points and Lines, sampling, history storage, and data delivery for each plane.
 - Concrete Point and Edge implementations for the first version.

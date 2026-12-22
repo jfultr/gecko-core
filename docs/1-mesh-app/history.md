@@ -6,6 +6,10 @@ The entries below preserve discussion history, including superseded decisions an
 
 Earlier diagnostic-task references use the current term Inspection for readability. Original names and their adoption dates are recorded in the [D2 decision history](../../docs-modules/inventory/spec/history.md). This terminology update does not change the dates or scope of earlier decisions.
 
+### From Version 0.52 to 0.53
+
+December 18, 2026. [§6.5](model.md#65-using-and-changing-a-composition) allows an App to select semantic results from exposed Point outputs. Explicit composition keeps the result scoped to the task even when several Apps share one runtime. [Semantic](../../docs-modules/semantic/spec/model.md) owns the language. The [consumer requirements](lower-level-requirements.md#semantic) leave the first local subset open.
+
 ### From Version 0.51 to 0.52
 
 November 1, 2026. Common Operation design moves to the [module contract](../../docs-modules/operation/spec/model.md). Mesh / App retains consumer requirements, App retention/deletion, readiness/application profiles, Coordinator duties, and integration criteria. Common API, state, report, recovery, and adapter questions are owned by the module [decision register](../../docs-modules/operation/spec/status.md). The four recent decisions below are preserved, not reopened. Product and module versions are distinct; no implementation or new lifecycle state is approved.

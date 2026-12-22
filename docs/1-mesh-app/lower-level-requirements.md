@@ -21,6 +21,18 @@ Mesh / App consumes the independent [Operation contract](../../docs-modules/oper
 
 Validate these requirements through the [App integration scenarios](model.md#86-app-integration-and-validation-with-zenoh). Common conformance checks belong to the module; App lifecycle checks remain the consumer's responsibility. Satisfaction at the model level does not prove implementation conformance.
 
+## Semantic
+
+When an App selects [semantic results](model.md#65-using-and-changing-a-composition), apply the following requirements to the selected streams. [Semantic](../../docs-modules/semantic/spec/model.md) owns their common meaning. Its [parallel plan](../../docs-modules/semantic/spec/status.md) tracks the contract and independent experiment.
+
+| Consumer requirement | Where to validate |
+|---|---|
+| A client can discover the selected streams, interpret their declared types and access them without a View. | [Gecko runtime](../2-gecko-inventory/model.md#4-processing-stream-discovery-and-access) at U2 and App at U1 |
+| A Point can consume another Point's semantic output through a supported connection, preserving the time and evidence references needed by the task. | [Processing interfaces](../4-line-point-edge-view/model.md#11-point-contract-data-control-view-and-trace) at U3 |
+| When processing relies on a provider, the Line can check whether the provider supplies results with the required meaning. | [Block and Anchor](../3-block-anchor/model.md#13-semantic-results-from-providers) at U4 |
+
+Use R2 and R8 to decide which checks apply to the first local App. The [zone entry scenario](../../docs-modules/semantic/scenario.md) is a candidate for the subsystem experiment.
+
 ## Gecko / Inventory
 
 The Mesh / App model defines the [information needed before Build](model.md#22-facts-and-information-limitations) and [how discovery relates to App readiness](model.md#23-discovery-and-inspection-work). The [Inventory contract](../../docs-modules/inventory/spec/model.md) defines the public records, check coverage, and run reports that support those needs. The Gecko runtime model defines [Capability evidence](../2-gecko-inventory/model.md#21-capability-and-inspection) and [manual configuration](../2-gecko-inventory/model.md#22-reconnaissance-and-manual-configuration).

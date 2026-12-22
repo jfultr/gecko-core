@@ -1,6 +1,6 @@
 # Gecko Runtime
 
-Gecko runtime model revision 0.38 · December 17, 2026
+Gecko runtime model revision 0.39 · December 18, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Inventory](../../docs-modules/inventory/README.md) · [D2 plan](../../docs-modules/inventory/spec/status.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
 
@@ -99,3 +99,11 @@ Gecko depends on a compatible Inventory contract. It exposes Inventory through t
 - [Current Inspection work and late client observation](../../docs-modules/inventory/spec/model.md#6-preliminary-inspections-and-check-chains)
 - [Inspection addressing and observation in Gecko's Zenoh API](../../docs-modules/inventory/spec/model.md#8-inspection-in-geckos-zenoh-api)
 - [Scenario, D2 decision status, history, and research](../../docs-modules/inventory/README.md)
+
+## 4. Processing Stream Discovery and Access
+
+Gecko exposes descriptions of the processing interfaces that Lines make available. For a selected [App result](../1-mesh-app/model.md#65-using-and-changing-a-composition), a client must be able to identify its source, declared type, supported representations and access conditions. For a semantic stream this includes the applicable [Semantic contract](../../docs-modules/semantic/spec/model.md). Gecko provides access through participant contracts and reports unsupported connections or unavailable dependencies.
+
+Inventory can describe a camera and its acquisition modes. Observations of people produced from that camera belong to the App's processing streams. They do not become Inventory Subject Records. A declared output alone gives no assurance that a running producer is delivering data.
+
+This responsibility leaves stream processing with Points. Gecko Core need not carry every payload or combine results across Apps. Addressing, schema discovery, runtime availability reporting and reconnection behavior remain open for the [processing interfaces](../4-line-point-edge-view/model.md) and [Semantic integration](../../docs-modules/semantic/spec/status.md#progress).

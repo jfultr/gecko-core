@@ -13,9 +13,10 @@ English is the single documentation language. Documents use filenames without a 
 | Gecko / Inventory (D2) | [Gecko runtime model](2-gecko-inventory/model.md), [Inventory contract](../docs-modules/inventory/spec/model.md) | [Inventory documentation](../docs-modules/inventory/README.md), [D2 decision status](../docs-modules/inventory/spec/status.md) |
 | Block / Anchor | [Model](3-block-anchor/model.md) | — |
 | Line / Point / Edge / View | [Model](4-line-point-edge-view/model.md) | — |
-| Foundational modules | [Catalog](core-modules.md) | [Operation module](../docs-modules/operation/README.md), [Operation code](../crates/operations/README.md) |
+| Foundational modules | [Catalog](core-modules.md) | [Operation module](../docs-modules/operation/README.md), [Operation code](../crates/operations/README.md), [Semantic subsystem](../docs-modules/semantic/README.md) |
+| Semantic streams | [Semantic model](../docs-modules/semantic/spec/model.md) | [Parallel plan and decision register](../docs-modules/semantic/spec/status.md), [proposed zone entry experiment](../docs-modules/semantic/scenario.md) |
 
-Each topic's `model.md` contains its active rules. The Gecko runtime model describes how Gecko uses the separately versioned Inventory subsystem. Inventory and Operation each maintain a contract and a decision register in their module documentation. Consumer documents link to the relevant contracts and record their own requirements. The [development cycle](development-cycle.md) tracks work across the project.
+Each topic's `model.md` contains its active rules. The Gecko runtime model describes how Gecko uses the separately versioned Inventory subsystem. Inventory, Operation and Semantic each maintain their own model and decision register. Consumer documents link to the relevant contracts and record their own requirements. The [development cycle](development-cycle.md) tracks work across the project.
 
 The [temporary Mesh / App plan](1-mesh-app/archive/work-plan.md) and [October 22, 2026 review](1-mesh-app/archive/review-2026-10-22.md) are historical materials from an earlier stage. Their status does not imply completion of the current cycle.
 
