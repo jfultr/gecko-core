@@ -1,12 +1,12 @@
 # Mesh and App: Architectural Model and Implementation Versions
 
-Document version 0.53 · December 18, 2026
+Document version 0.54 · December 22, 2026
 
-[Glossary](../0-concepts/index.md) · [Goal and development cycle](../0-concepts/index.md#12-development-cycle) · [Plan progress](../development-cycle.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
+[Glossary](../0-concepts/index.md) · [Goal and development cycle](../0-concepts/index.md#12-development-cycle) · [Plan progress](../development-cycle.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor / Director](../3-block-anchor/model.md)
 
 ## 1. Purpose, Boundaries, and Status
 
-This document defines Mesh / App entities, responsibility, preparation, execution, and observable state. Versions **1.0.0 / 2.0.0 / 3.0.0** denote implementation scope. Version **0.53** is the document revision. The text describes intended behavior rather than implemented capabilities.
+This document defines Mesh / App entities, responsibility, preparation, execution, and observable state. Versions **1.0.0 / 2.0.0 / 3.0.0** denote implementation scope. Version **0.54** is the document revision. The text describes intended behavior rather than implemented capabilities.
 
 **1.0.0 — reduce feature delivery latency on one Gecko.** A person, agent, or program can discover capabilities, specify a local composition, validate and prepare it, obtain an observable domain result, change configuration, and repeat validation. App and a minimum Mesh layer are present from the first version. One Gecko can use multiple Devices, execute multiple Lines, and access supported network Cameras and external services. Distributing the managed composition across Gecko instances is outside this version.
 
@@ -24,9 +24,11 @@ In each topic subsection, 1.0.0 defines local-model obligations, while 2.0.0 and
 
 ### 2.1. Mesh Model
 
-**Mesh is a decentralized system for exchanging facts and capabilities among Gecko instances.** A single main Gecko is not a mandatory part of the general model.
+**Gecko instances and Blocks are independent participants in the Mesh.** They exchange facts and capabilities without a central Gecko. Each Line belongs to one Gecko. A [Processing or System Block](../3-block-anchor/model.md#1-blocks-in-the-mesh) can serve multiple Gecko instances. Blocks can interact directly through their contracts, even without an active Line.
 
-**1.0.0.** Implement a minimum declaration namespace and API for one Gecko. It exposes identity, state, Capabilities, available Inspections and their results, Devices, Cameras, and supported processing and service implementations. A client obtains published state and observes updates through the accepted Zenoh pub/sub infrastructure. Identities and declaration ownership by Gecko are preserved so future expansion does not require redefining local entities. One Gecko operates independently of others being present.
+Mesh membership, use by an App and provider lifecycle ownership are separate decisions. A Gecko instance can operate without Blocks. Connecting to a Block gives the consumer no automatic right to start or stop its provider.
+
+**1.0.0.** Implement a minimum declaration namespace and API for one Gecko. It exposes identity, state, Capabilities, available Inspections and their results, Devices, Cameras, and supported processing and service implementations. A client obtains published state and observes updates through the accepted Zenoh pub/sub infrastructure. Gecko retains ownership of its own declarations, including its observations about connected services. One Gecko operates independently of others being present.
 
 **2.0.0 — direction.** Declaration exchange among Gecko instances, a shared picture of available capabilities, and its use for distributed Apps.
 
@@ -34,7 +36,7 @@ In each topic subsection, 1.0.0 defines local-model obligations, while 2.0.0 and
 
 ### 2.2. Facts and Information Limitations
 
-**1.0.0.** Hardware presence, an available implementation, current resources, and execution readiness are distinct pieces of information. Unknown or incomplete information differs from a negative check result. A resource reference contains **Gecko + resource**; even the local version preserves a resource's association with a particular Gecko.
+**1.0.0.** Hardware presence, an available implementation, current resources, and execution readiness are distinct pieces of information. Unknown or incomplete information differs from a negative check result. References to a Gecko instance’s local resources contain **Gecko + resource**. Several Gecko instances can report access to the same Block. Each observation describes access from that Gecko.
 
 Before Build, Mesh / App needs the following information from [Inventory](../../docs-modules/inventory/spec/model.md#2-public-inventory-contract) for the selected placement. [Gecko's Capability model](../2-gecko-inventory/model.md#21-capability-and-inspection) defines how Inspection evidence relates to advertised Capabilities.
 
@@ -91,9 +93,9 @@ Zenoh is selected as the exchange foundation; concrete SDKs, keys, storage, and 
 
 ### 3.3. Dependency Graph
 
-**1.0.0.** An App contains one or more local Lines, Points, supported Edges, Anchors to Blocks, and View bindings. Dependencies form a graph: several Lines may share a Block or Device. One Gecko does not imply one Line or Device.
+**1.0.0.** An App contains one or more local Lines with their Points and supported Edges. It records any Line dependencies on Blocks through Anchors and includes the selected View bindings. Several Lines may share a Block or Device. Direct calls between Blocks are outside the Point and Edge graph. [D4](../3-block-anchor/model.md#3-open-questions) will decide how to express these dependencies.
 
-Only **built-in Points** shipped with Gecko are used. An implementation's presence does not prove compatibility or readiness. A Line has its own requirements and combines those of its Points and internal Edges. An Anchor describes a dependency on a Block contract; a Point performs calls. External provider requirements do not become a Line's local hardware requirements.
+Only **built-in Points** shipped with Gecko are used. An implementation's presence does not prove compatibility or readiness. A Line has its own requirements and combines those of its Points and internal Edges. An Anchor describes a Line’s dependency on a Block contract. A Point performs the calls. External provider requirements do not become a Line's local hardware requirements.
 
 ```text
 Gecko local
@@ -114,13 +116,15 @@ Concrete built-in implementations, connections, and contracts for the end-to-end
 
 **1.0.0.** All App Lines are placed on one Gecko. Each Line executes entirely there within its own execution boundary. Supported network Cameras and external Blocks are allowed: using an external service does not imply managing another Gecko or owning the provider process. Managed provider preparation is limited to supported local operations.
 
-**2.0.0 — direction.** Placing Lines and managed providers across Gecko instances. Processing between nodes uses supported Edges between Lines or a Block service contract through an Anchor. A Point does not move independently of its Line without an explicit structural change.
+**2.0.0 — direction.** Placing Lines and managed providers across Gecko instances. Lines on different nodes can exchange data through supported Edges. A Line can also use a Block through its declared Anchor. A Point does not move independently of its Line without an explicit structural change.
 
 **3.0.0 — direction.** Placement changes preserving the Line boundary; migration and seamless transitions require independent decisions and tests.
 
 ## 4. Responsibility and Management
 
 ### 4.1. App Responsibilities
+
+The [Director](../3-block-anchor/model.md#14-director) role covers application behavior, such as deciding whether a detected event warrants further analysis. The role does not confer App Authority or Coordinator powers. D4 will define its contract and execution model. The local 1.0.0 scenario does not require a Director.
 
 **1.0.0.** The Planner is external: a person, agent, or their tools construct compositions, select calls, and assess results. No separate Planner inside Gecko is required.
 
@@ -215,7 +219,7 @@ Shared Block parameters belong to its provider; changing one Line does not permi
 
 **1.0.0.** An Anchor describes the required contract and dependency conditions rather than a service to install. Before Build, distinguish a running provider, a known preparation method, and an unsatisfied dependency. Neither a provider's presence nor a preparation method alone confirms suitability or readiness. Not finding a provider does not prove the contract cannot be supplied.
 
-Minimum declarations, compatibility and availability checks, and failure behavior are defined in Block / Anchor. For an external service, explicitly expose the absence of lifecycle management if Gecko can only call it.
+Minimum declarations, compatibility and availability checks, and failure behavior are defined in Block / Anchor / Director. For an external service, explicitly expose the absence of lifecycle management if Gecko can only call it.
 
 **2.0.0 — direction.** Selecting and checking providers across Gecko instances and external services.
 
@@ -241,7 +245,7 @@ A failure does not automatically trigger overall rollback, cancellation of other
 
 **1.0.0.** If Gecko can prepare a provider, it exposes a direct API operation with progress and results, also available outside an App. The Planner calls it according to dependencies; discovery need not prepare every possible Block. An already running external service can be used without authority to manage startup.
 
-A Block's participation in an App does not confer exclusive provider ownership. Stopping one App must not stop a service shared by other consumers. A preparation report distinguishes creation, reuse, resources actually acquired, and unfinished actions. Ownership, reuse, and release rules are refined in Block / Anchor.
+A Block's participation in an App does not confer exclusive provider ownership. Stopping one App must not stop a service shared by other consumers. A preparation report distinguishes creation, reuse, resources actually acquired, and unfinished actions. Ownership, reuse, and release rules are refined in Block / Anchor / Director.
 
 **2.0.0 — direction.** Preparing providers through selected Gecko APIs and using shared services in a distributed composition.
 

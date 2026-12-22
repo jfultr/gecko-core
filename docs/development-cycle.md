@@ -1,6 +1,6 @@
 # Gecko: Development Cycle Progress
 
-Version 0.31 · December 18, 2026
+Version 0.32 · December 22, 2026
 
 [Cycle and concepts](0-concepts/index.md#12-development-cycle) · [Mesh / App](1-mesh-app/model.md) · [Foundational modules](core-modules.md)
 
@@ -10,7 +10,7 @@ This plan tracks the architectural-level pass for 1.0.0. On the downward pass, r
 
 ## 1. Route and Outcomes
 
-Document order establishes the initial investigation route rather than a strict execution hierarchy: Line / Point / Edge / View and Block / Anchor are related through contracts. If deeper work on a runtime, adapter, or transport is needed, add a corresponding step before turning upward. Basic operations need sufficiently concrete contracts to execute and evaluate an experiment.
+Document order establishes the initial investigation route rather than a strict execution hierarchy: Line / Point / Edge / View and Block / Anchor / Director are related through contracts. If deeper work on a runtime, adapter, or transport is needed, add a corresponding step before turning upward. Basic operations need sufficiently concrete contracts to execute and evaluate an experiment.
 
 | Step | Direction and level | Expected outcome | Status |
 |---|---|---|---|
@@ -18,9 +18,9 @@ Document order establishes the initial investigation route rather than a strict 
 | D1 | Down: Mesh / App | 1.0.0 scope, 2.0.0/3.0.0 directions, [requirements on lower levels](1-mesh-app/lower-level-requirements.md), separate return list | Recorded at the model level |
 | D2 | Down: [Gecko runtime](2-gecko-inventory/model.md) / [Inventory](../docs-modules/inventory/README.md) | Typed inputs, accepted subjects, Inspections, Capabilities, and execution requirements | In progress in the [D2 decision register](../docs-modules/inventory/spec/status.md#d2-progress) |
 | D3 | Down: [Line / Point / Edge / View](4-line-point-edge-view/model.md) | Supported processing composition, interfaces, lifecycle, data, diagnostics, and reactions | Not started in this cycle |
-| D4 | Down: [Block / Anchor](3-block-anchor/model.md) and required mechanisms | Domain provider and dependency contracts, ownership, preparation and release; concrete experiment boundaries | Not started in this cycle |
+| D4 | Down: [Block / Anchor / Director](3-block-anchor/model.md) and required mechanisms | Define provider contracts, ownership, preparation and release. Address [Anchor scope, the Artifact concept and Director execution](3-block-anchor/model.md#3-open-questions). Select experiment boundaries. | Not started in this cycle |
 | T | Turn upward at the selected scenario's lowest level | Testable hypotheses, inputs, outcome criteria, and minimum contracts for code selected | Not started |
-| U4 | Up: foundational mechanisms and Block / Anchor | Experiments, code, validated contracts, and limitations | Not started |
+| U4 | Up: foundational mechanisms and Block / Anchor / Director | Experiments, code, validated contracts, and limitations | Not started |
 | U3 | Up: Line / Point / Edge / View | Working local processing and validated usage rules | Not started |
 | U2 | Up: Gecko / Inventory | Validated inputs, accepted subjects, diagnostics, management, and lower-layer integration | Not started |
 | U1 | Up: Mesh / App | Refined decisions from section 2, integration, and a validated 1.0.0 end-to-end scenario | Not started; return questions await this step |
@@ -98,6 +98,7 @@ Earlier diagnostic-task references use the current Inspection term for readabili
 
 | Date | Step | Change and evidence | Next action |
 |---|---|---|---|
+| 2026-12-22 | D0–D4 · Architecture | Accepted efficiency as the Line priority and flexibility as the Block priority. [Mesh](1-mesh-app/model.md#21-mesh-model) includes independent Blocks that can interact directly. [D4](3-block-anchor/model.md) distinguishes Processing and System Blocks and introduces Director as an application role. Provider lifecycle is unchanged. Model decisions only. | Continue D2. At D4, decide Anchor scope, assess Artifact and define the Director contract and execution model. |
 | 2026-12-18 | D0–D4 · CORE-SEM | Accepted the [Semantic boundary](../docs-modules/semantic/spec/model.md) and [parallel plan](../docs-modules/semantic/spec/status.md). Recorded the translation goal, optional App results, stream discovery, Point data plane and provider responsibilities. Model decisions only. | Review S1 alongside D2. Collect integration evidence separately under S6. |
 | 2026-12-17 | D2 · Gecko runtime | Accepted [Gecko restart and node presence](2-gecko-inventory/model.md#14-gecko-restart-and-node-presence) for 1.0.0 at the model level. Docker handles container restarts. Each Gecko node uses one Zenoh session and a liveliness token. | Verify both rules at U2. Other startup and shutdown decisions remain open. |
 | 2026-12-17 | D2 · Gecko runtime | Recorded nine areas in the [preliminary Gecko Core composition](2-gecko-inventory/model.md#13-preliminary-gecko-core-composition) for discussion. | Review responsibility boundaries as the execution contracts take shape. Packaging remains open. |

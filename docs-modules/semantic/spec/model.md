@@ -35,7 +35,7 @@ The distinction between missing evidence and evidence of absence matters across 
 | [D1 · App](../../../docs/1-mesh-app/model.md#65-using-and-changing-a-composition) | Select the results of a task and compose processing when several streams must be combined. |
 | [D2 · Gecko runtime](../../../docs/2-gecko-inventory/model.md#4-processing-stream-discovery-and-access) | Make exposed stream descriptions and access conditions discoverable and provide access through participant contracts. |
 | [D3 · Point, Line and Edge](../../../docs/4-line-point-edge-view/model.md#11-point-contract-data-control-view-and-trace) | Declare typed processing interfaces, expose selected ones across a Line boundary and connect compatible endpoints. |
-| [D4 · Block and Anchor](../../../docs/3-block-anchor/model.md#13-semantic-results-from-providers) | Describe provider results and the conditions a Line needs to interpret them. |
+| [D4 · Block / Anchor / Director](../../../docs/3-block-anchor/model.md#13-semantic-results-from-providers) | Describe provider results and the conditions a Line needs to interpret them. |
 
 Semantic owns the common language. A producer owns the algorithm and its domain claims. Edge contracts govern transfer. [Operation](../../operation/README.md) reports execution progress and outcomes. [Inventory](../../inventory/README.md) describes the environment and inspections. For example, camera availability, completion of inference and a person's entry into a zone answer three different questions. Only the last is a claim about the scene.
 

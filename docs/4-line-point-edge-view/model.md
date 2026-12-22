@@ -1,12 +1,14 @@
 # Line, Point, Edge, and View
 
-Version 0.9 · December 18, 2026
+Version 0.10 · December 22, 2026
 
-[Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Block / Anchor](../3-block-anchor/model.md)
+[Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Block / Anchor / Director](../3-block-anchor/model.md)
 
 ## 1. A Line and Its Points
 
-A Line is the main operational unit for processing: `start`, `stop`, `pause`, `resume`, `reload`, `restart`, state, health, and logs. Operation availability and exact semantics depend on the implementation.
+Lines prioritize efficient stream processing. A Line executes its Points together, which can allow compatible stages to share buffers. Zero-copy depends on the selected implementations and Edges. A Line may use both CPU and GPU. [Blocks](../3-block-anchor/model.md#1-blocks-in-the-mesh) prioritize flexible composition and can also interact outside a Line.
+
+A Line is the main operational unit for stream processing: `start`, `stop`, `pause`, `resume`, `reload`, `restart`, state, health, and logs. Operation availability and exact semantics depend on the implementation.
 
 A Point groups elements that implement one understandable function:
 
@@ -142,6 +144,10 @@ A Block has no universal process-count rule or mandatory Gecko runtime. Its cont
 The dedicated-process rule for a Line does not describe the internals of the Gecko instance itself or View execution. Process isolation also does not remove shared dependencies on devices and services.
 
 ## 5. Vocabulary Changes
+
+### From Version 0.9 to 0.10
+
+A Line still owns the lifecycle of its Points. Direct interactions between Blocks are outside the Point and Edge graph.
 
 ### From Version 0.8 to 0.9
 

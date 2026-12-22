@@ -6,6 +6,10 @@ The entries below preserve discussion history, including superseded decisions an
 
 Earlier diagnostic-task references use the current term Inspection for readability. Original names and their adoption dates are recorded in the [D2 decision history](../../docs-modules/inventory/spec/history.md). This terminology update does not change the dates or scope of earlier decisions.
 
+### From Version 0.53 to 0.54
+
+December 22, 2026. [Mesh membership](model.md#21-mesh-model) now includes independent Blocks so several Gecko instances can use the same service and Blocks can work together without an active Line. [App dependencies](model.md#33-dependency-graph) still use Anchors for Lines. The [Director role](model.md#41-app-responsibilities) covers domain decisions. Provider lifecycle, local App scope and coordination responsibilities are unchanged.
+
 ### From Version 0.52 to 0.53
 
 December 18, 2026. [§6.5](model.md#65-using-and-changing-a-composition) allows an App to select semantic results from exposed Point outputs. Explicit composition keeps the result scoped to the task even when several Apps share one runtime. [Semantic](../../docs-modules/semantic/spec/model.md) owns the language. The [consumer requirements](lower-level-requirements.md#semantic) leave the first local subset open.

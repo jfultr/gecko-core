@@ -29,7 +29,7 @@ When an App selects [semantic results](model.md#65-using-and-changing-a-composit
 |---|---|
 | A client can discover the selected streams, interpret their declared types and access them without a View. | [Gecko runtime](../2-gecko-inventory/model.md#4-processing-stream-discovery-and-access) at U2 and App at U1 |
 | A Point can consume another Point's semantic output through a supported connection, preserving the time and evidence references needed by the task. | [Processing interfaces](../4-line-point-edge-view/model.md#11-point-contract-data-control-view-and-trace) at U3 |
-| When processing relies on a provider, the Line can check whether the provider supplies results with the required meaning. | [Block and Anchor](../3-block-anchor/model.md#13-semantic-results-from-providers) at U4 |
+| When processing relies on a provider, the Line can check whether the provider supplies results with the required meaning. | [Block / Anchor / Director](../3-block-anchor/model.md#13-semantic-results-from-providers) at U4 |
 
 Use R2 and R8 to decide which checks apply to the first local App. The [zone entry scenario](../../docs-modules/semantic/scenario.md) is a candidate for the subsystem experiment.
 
@@ -45,9 +45,11 @@ The [domain document](../4-line-point-edge-view/model.md) must define supported 
 
 On the upward pass, process a file or Camera, obtain a domain result through a participant's contract, change configuration, and observe the actual result. Connecting or disconnecting a View does not control execution.
 
-## Block / Anchor
+## Block / Anchor / Director
 
 The [domain document](../3-block-anchor/model.md) must define minimum provider and dependency contracts for the chosen scenario: compatibility, availability, readiness, failure, supported preparation operations, and limits of external service management. Ownership, reuse, and release conditions for a shared Block are required (Mesh / App, §5.5, §6.2).
+
+D4 must distinguish Line dependencies from direct calls between independent Processing and System Blocks. The [open questions](../3-block-anchor/model.md#3-open-questions) cover whether Anchor applies beyond Lines, how a Director carries out domain decisions and whether an Artifact is needed for data retained beyond a Line’s buffers. These questions add no mandatory components to the local experiment.
 
 On the upward pass, prepare a provider or use an existing one, check dependency readiness, and release resources following an explicit action. Stopping one consumer does not stop another consumer's shared Block.
 

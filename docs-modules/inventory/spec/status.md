@@ -128,7 +128,7 @@ A–F denote architectural development branches. They define work and possible d
 | ID | Decision needed | Outcome |
 |---|---|---|
 | E1 | Which minimum check set demonstrates discovery, access or environment validation, and concrete load | A small set of domain profiles with inputs, results, and criteria; diagnostic load and operational execution boundaries |
-| E2 | Which operations Inspection obtains from runtime, adapters, Line / Point / Edge / View, and Block / Anchor; who owns temporary resources | Requirements down: execution, observation, errors, cancellation, release, and sharing |
+| E2 | Which operations Inspection obtains from runtime, adapters, Line / Point / Edge / View, and [Block / Anchor / Director](../../../docs/3-block-anchor/model.md); who owns temporary resources | Requirements down: execution, observation, errors, cancellation, release, and sharing |
 | E3 | What Inspection information goes to planning and readiness checks, and which conclusions remain theirs | Explicit boundary between measurement, result applicability, and readiness of the selected composition |
 
 **Dependency:** A; domain profiles are refined with B and C, final handoff follows D. **Done when:** lower levels have concrete requirements and future experiment criteria. The full Point, Block, and end-to-end App set is selected at D3–D4; D2 need not settle their architecture in advance.

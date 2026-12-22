@@ -1,12 +1,12 @@
 # Gecko Runtime
 
-Gecko runtime model revision 0.39 · December 18, 2026
+Gecko runtime model revision 0.40 · December 22, 2026
 
-[Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Inventory](../../docs-modules/inventory/README.md) · [D2 plan](../../docs-modules/inventory/spec/status.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor](../3-block-anchor/model.md)
+[Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Inventory](../../docs-modules/inventory/README.md) · [D2 plan](../../docs-modules/inventory/spec/status.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor / Director](../3-block-anchor/model.md)
 
 ## 1. Gecko
 
-The user starts Gecko runtime instances on available machines and platforms. Gecko exposes Inventory, Capabilities, processing implementations, and connected services through its instance API. Gecko instances that can reach one another form a Mesh. Supported connection checks provide bandwidth and latency measurements.
+The user starts Gecko runtime instances on available machines and platforms. Gecko exposes Inventory, Capabilities, processing implementations, and connected services through its instance API. Gecko manages its local Lines and can run without any Blocks. [Blocks participate independently in the Mesh](../1-mesh-app/model.md#21-mesh-model). Multiple Gecko instances can use the same Block, and Blocks can interact directly. Connecting to a provider leaves its lifecycle owner unchanged. Supported connection checks provide bandwidth and latency measurements.
 
 “The Gecko project” refers to the whole system, while “a Gecko instance” refers to a particular runtime. A machine provides the environment for Gecko. This document does not constrain the number of instances on one machine.
 

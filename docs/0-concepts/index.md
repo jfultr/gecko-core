@@ -1,6 +1,6 @@
 # Gecko — Concept Map
 
-Version 0.14 · December 19, 2026
+Version 0.15 · December 22, 2026
 
 This document establishes a shared vocabulary for designing the first versions of Gecko. An App defines a shared experience for working on a task, from available capabilities to a verifiable result. The other concepts describe processing, its execution, supported connections, and dependencies on shared services. API formats, configuration formats, and concrete implementation mechanisms will be chosen separately.
 
@@ -17,14 +17,14 @@ Gecko exposes [Inventory](../../docs-modules/inventory/README.md) and advertises
 1. [Mesh / App](../1-mesh-app/model.md)
 2. [Gecko runtime](../2-gecko-inventory/model.md) / [Inventory](../../docs-modules/inventory/README.md)
 3. [Line / Point / Edge / View](../4-line-point-edge-view/model.md)
-4. [Block / Anchor](../3-block-anchor/model.md)
+4. [Block / Anchor / Director](../3-block-anchor/model.md)
 5. [Semantic](../../docs-modules/semantic/README.md)
 
 ## 1. Core Idea
 
 Gecko aims to continuously translate video, audio and other sensor streams into a [formal language describing the observed world](#14-semantic-streams). An agent can explain an event and an algorithm can detect it using the same evidence. The development goal in [§1.2](#12-development-cycle) measures how quickly a user can turn such a task into verified functionality.
 
-The user starts [Gecko runtime](../2-gecko-inventory/model.md) instances on available machines and platforms. Gecko exposes Inventory, Capabilities, known processing implementations, and connected services. Gecko instances that can reach one another form a Mesh. Supported connection checks provide bandwidth and latency measurements.
+The user starts [Gecko runtime](../2-gecko-inventory/model.md) instances on available machines and platforms. Gecko exposes Inventory, Capabilities, known processing implementations, and connected services. Gecko instances and Blocks participate independently in the Mesh. Supported connection checks provide bandwidth and latency measurements.
 
 For a task, an external Planner builds processing compositions and placements using Mesh facts and Gecko APIs. An App combines a composition description with the interaction available to its user: discover capabilities, assemble or select an option, validate it, start it, observe results, and change processing. The selected option has an explicit configuration of Lines, supported connections, dependencies on Blocks, and Views that can be saved. A Line consists of Points and executes in one dedicated process with the Gecko runtime. A Block is defined by a domain contract understood by Gecko; a service satisfying that contract is connected as a Block. An Anchor defines a particular Line’s dependency on that provider. A View presents selected App data, controls, and diagnostics to the user.
 
@@ -41,7 +41,9 @@ Inside front_camera (connections use supported Edges):
 Source Point → Inference Point → Tracking Point → Output Point
 ```
 
-An App describes the composition and connections of Lines, their Points, and the Blocks they use for a particular task. A Line defines a concrete execution boundary, and Points describe its internal functional structure. A Block’s contract and a particular provider of that contract are distinct. A container, external service, or Gecko-native implementation can provide the same contract; a Block does not define their deployment mechanism or process ownership.
+**Lines prioritize efficiency. Blocks prioritize flexibility.** A Line groups Points for efficient stream processing on one Gecko. Blocks can serve multiple Gecko instances and interact directly with one another. A Processing Block performs computation such as inference. A System Block provides infrastructure such as rolling video storage. Either type can have an external or Gecko-managed provider.
+
+A [Director](../3-block-anchor/model.md#14-director) supplies application logic. For example, it can respond to a detection by choosing which footage to retrieve, requesting a closer analysis and deciding whether to alert an operator.
 
 ### 1.1. App as a Shared Interaction Experience
 
@@ -66,7 +68,7 @@ The target cycle is **task and input data → App option → first observable re
 Development follows a **downward requirements pass, then an upward experimental implementation pass**:
 
 1. Start at Mesh / App with the task, version scope, observable behavior and requirements on lower levels. Distinguish current obligations from future directions.
-2. Descend through Gecko / Inventory, Line / Point / Edge / View, and Block / Anchor and the supporting mechanisms required by the selected scenario. Each step makes its own responsibilities and requirements more specific, down to concrete contracts: inputs, outputs, lifecycle, errors, dependencies and evidence of success. This is a working route through related concerns, not a claim that every document is a strictly nested execution layer.
+2. Descend through Gecko / Inventory, Line / Point / Edge / View, and Block / Anchor / Director and the supporting mechanisms required by the selected scenario. Each step makes its own responsibilities and requirements more specific, down to concrete contracts: inputs, outputs, lifecycle, errors, dependencies and evidence of success. This is a working route through related concerns, not a claim that every document is a strictly nested execution layer.
 3. At the lowest required level, define executable experiments and success criteria, then turn upward. Run real experiments and write real code. Use observed behavior to refine and validate that level's contracts before relying on them at the next level.
 4. Ascend through the levels, integrating working parts and updating descriptions, guarantees and limitations from experimental evidence. If an experiment contradicts an assumption, revise the affected contract and requirements and record the resulting return to a lower level.
 5. On returning to Mesh / App, resolve its implementation details using the validated lower-level behavior, implement and test the complete local workflow, and evaluate the delivery goal. Further passes address remaining limitations or a later version.
@@ -106,13 +108,14 @@ The [Semantic subsystem](../../docs-modules/semantic/spec/model.md) defines the 
 | Term | Definition | Practical Boundary |
 |---|---|---|
 | **[Gecko](../2-gecko-inventory/model.md)** | A running runtime instance on a particular machine or platform. | Exposes Inventory and Capabilities, manages local Lines, and connects Blocks through contracts. It may support preparation of known services. |
-| **[Mesh](../1-mesh-app/model.md)** | A decentralized system for exchanging facts and capabilities among Gecko instances. | Exposes partial discovery results and potential execution locations; supports connection checks and App options without a required main Gecko. A new participant does not change a running composition by itself. |
+| **[Mesh](../1-mesh-app/model.md)** | A decentralized system in which Gecko instances and Blocks exchange facts and capabilities. | Exposes partial discovery results and potential execution locations; supports connection checks and App options without a required main Gecko. A new participant does not change a running composition by itself. |
 | **[App](../1-mesh-app/model.md)** | A composition for a task and a shared experience for interacting with its capabilities, actions, and results. | An external Planner constructs options; Gecko provides validation, startup, observation, and modification regardless of interaction mechanism. The selected option records Lines, Edges, Anchors, Blocks, Views, implementations, and placement. |
 | **[Line](../4-line-point-edge-view/model.md)** | A named processing chain of Points with shared configuration, lifecycle, and diagnostics. | A concrete execution unit: one dedicated process with the Gecko runtime on one Gecko instance. |
 | **[Point](../4-line-point-edge-view/model.md)** | An addressable logical processing group within a Line. | Declares data, control, view and trace interfaces. The Line owns the process and restart. |
 | **[Semantic](../../docs-modules/semantic/README.md)** | A foundational subsystem defining a shared language for observations and derived claims over time. | Points can consume and produce semantic streams. An App chooses which streams form its results. |
 | **[View](../4-line-point-edge-view/model.md)** | A user-facing representation of an App combining data and state displays with available user actions. | Consists of UI elements explicitly bound to declared App capabilities; a visual representation is not required to access App capabilities and does not define a separate process. |
-| **[Block](../3-block-anchor/model.md)** | A domain service capability defined by a Gecko contract. | A particular service is connected as a Block after contract validation; hardware requirements and startup belong to the provider implementation. Can serve several Lines. |
+| **[Block](../3-block-anchor/model.md)** | An independent Mesh participant providing a Processing or System service under a domain contract. | Blocks can interact directly. Provider implementation determines hardware requirements and startup. |
+| **[Director](../3-block-anchor/model.md#14-director)** | The role responsible for application behavior and domain decisions. | Coordinates work involving Lines and Blocks. Its contract, execution model and relationship to Blocks remain open at D4. |
 | **[Anchor](../3-block-anchor/model.md)** | A Line’s dependency on a shared service, specifying the required contract and the conditions under which the Line can operate. | References a particular Block; records required capabilities, readiness conditions, and behavior when unavailable. |
 | **[Edge](../4-line-point-edge-view/model.md)** | A supported way to connect one Point’s output to another Point’s input, with defined rules and constraints. | Applied to particular Point interfaces during assembly; the Points may belong to the same Line or different Lines. An exposed Line interface refers to a Point interface. |
 | **[Capability](../2-gecko-inventory/model.md#2-capabilities-and-execution-requirements)** | An execution possibility in a particular Gecko's environment, considering hardware, software, and access conditions. | Matched against local requirements of selected implementations; supporting facts have conditions and freshness. It does not guarantee free resources or App readiness; Block availability is checked through Anchors. |
@@ -151,11 +154,14 @@ UI elements belong to the App’s Views. Slider, Button, and VideoView are not p
 
 ### 3.2. Environment and Execution Boundaries
 
-This diagram describes placement and execution. An App can span several Gecko instances; a particular Line executes entirely on one of them. Gecko exposes discovered or connected Cameras; a Source Point within a Line acquires their images. A Camera may be local or networked. Connecting a Block through a contract does not imply placing its process on that Gecko instance. See the [Inventory model](../../docs-modules/inventory/spec/model.md) for the diagnostic work behind Subject Records.
+This diagram illustrates placement and execution with a Processing Block that retrieves clips from a System Block. In 1.0.0 all App Lines run on one Gecko. In the distributed model an App can span several Gecko instances, with each Line running entirely on one of them. Gecko exposes discovered or connected Cameras; a Source Point within a Line acquires their images. A Camera may be local or networked. Connecting a Block through a contract does not imply placing its process on that Gecko instance. See the [Inventory model](../../docs-modules/inventory/spec/model.md) for the diagnostic work behind Subject Records.
 
 ```mermaid
 flowchart TB
     Mesh[Mesh] -->|includes| Gecko[Gecko instances]
+    Mesh -->|includes| Block[Processing Block]
+    Mesh -->|includes| Storage[System Block]
+    Block -.->|can request a clip directly from| Storage
     Gecko -->|advertises| Capability[Capabilities]
     Gecko -->|depends on and exposes| Inventory[Inventory]
     Inventory -->|exposes| Records[Subject Records]
@@ -167,7 +173,7 @@ flowchart TB
     Process -->|contains| Runtime[Gecko runtime for the Line]
     Runtime -->|executes| Point[Points of this Line]
     Point -.->|Source Point acquires images from| Camera
-    Gecko -.->|connects through a contract| Block[Blocks]
+    Gecko -.->|connects through a contract| Block
     Line -->|declares a dependency| Anchor[Anchors]
     Anchor -->|requires a contract from| Block
     Point -.->|requires local| Capability
@@ -178,9 +184,13 @@ A Line has an explicit boundary: one Gecko instance and one dedicated process wi
 
 **One source → one Line is the default policy.** A source can be a camera, file, or another supported source. Multiple inputs within one Line are possible when that scenario is explicitly supported; this is not a commitment for the first version.
 
-A Block has its own service boundary defined by its implementation. Sharing a Block does not merge Lines or change their restart boundaries. Gecko may manage service startup where supported, but does not impose a “one dedicated process” rule on every Block.
+A Block participates in the Mesh independently of the Gecko instances that use it. Its implementation defines its service boundary. Sharing a Block does not merge Lines or change their restart boundaries. Gecko may manage service startup where supported, but does not impose a “one dedicated process” rule on every Block.
 
 ### 3.3. Vocabulary Changes
+
+#### From Version 0.14 to 0.15
+
+Blocks participate in the Mesh alongside Gecko instances. The [D4 model](../3-block-anchor/model.md) distinguishes Processing and System Blocks and introduces the Director role. Its [open questions](../3-block-anchor/model.md#3-open-questions) include Anchor scope and the Artifact concept.
 
 #### From Version 0.10 to 0.11
 
