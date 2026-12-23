@@ -1,6 +1,6 @@
 # Gecko Runtime
 
-Gecko runtime model revision 0.40 · December 22, 2026
+Gecko runtime model revision 0.41 · December 23, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Inventory](../../docs-modules/inventory/README.md) · [D2 plan](../../docs-modules/inventory/spec/status.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor / Director](../3-block-anchor/model.md)
 
@@ -26,7 +26,15 @@ Each implementation supplies its processing libraries in its image and declares 
 
 Gecko prepares images on request. Discovering a GPU alone never triggers an image download. If Docker is unavailable, Core reports the limitation for affected work and keeps the management API available.
 
-**Open questions.** During D2–D4, determine how processing code maps to images, containers, and processes, including how to handle Points with incompatible dependencies. A Line need not have a dedicated image. Image distribution, versioning, reuse, and cleanup remain open.
+**Open questions.** Container and process boundaries for managed Block providers and Inspections remain open, as do image distribution, versioning and cleanup.
+
+#### 1.2.1. Line Image and Container
+
+**Accepted at the model level for 1.0.0.** Start with one prebuilt Docker image for Lines. Gecko runs each Line in its own container from that image. All Points of the Line run together in its [dedicated process](../4-line-point-edge-view/model.md#4-process-and-concrete-line-execution). Two running Lines therefore use the same image and two containers.
+
+Each Point implementation specifies its library dependencies during development. The image maintainers select the Point and Edge implementations and check their dependencies together when building and testing the image. The image includes the Line runtime and the libraries for all bundled implementations. Each Line configuration selects which implementations to use. Gecko neither builds a custom image for a Line nor resolves library versions at startup.
+
+A manifest published alongside the image lists the bundled Point and Edge implementations and their host requirements. The Planner and Gecko can check the selected implementations before downloading the image. Gecko reports any missing implementation as a blocker for that composition. Even when all implementations are present, [connection compatibility](../4-line-point-edge-view/model.md#2-edges-supported-processing-connections), host support, resources and Anchor readiness require separate checks. The manifest format remains open.
 
 ### 1.3. Preliminary Gecko Core Composition
 

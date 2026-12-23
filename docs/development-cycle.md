@@ -1,6 +1,6 @@
 # Gecko: Development Cycle Progress
 
-Version 0.32 · December 22, 2026
+Version 0.33 · December 23, 2026
 
 [Cycle and concepts](0-concepts/index.md#12-development-cycle) · [Mesh / App](1-mesh-app/model.md) · [Foundational modules](core-modules.md)
 
@@ -31,6 +31,8 @@ For each step, retain links to document changes, an experiment or code, the obse
 Foundational module design and common contracts are owned by each module documentation center. Mesh / App records consumer requirements; its R1–R8 questions concern integration and domain choices, while module design questions belong to the module decision register.
 
 Foundational modules with independent contracts are listed in the [catalog](core-modules.md), with dependencies and work status. Once a module boundary is accepted, design and prototyping may proceed alongside the domain downward pass. Integration checks remain part of the corresponding upward steps.
+
+**Deferred beyond 1.0.0.** Revisit automatic resolution of library dependencies across Point implementations when building [Docker images for Lines](2-gecko-inventory/model.md#121-line-image-and-container).
 
 ### Parallel work on Semantic
 
@@ -98,6 +100,7 @@ Earlier diagnostic-task references use the current Inspection term for readabili
 
 | Date | Step | Change and evidence | Next action |
 |---|---|---|---|
+| 2026-12-23 | D2–D3 · Line packaging | Accepted [one prebuilt Line image and one container per running Line](2-gecko-inventory/model.md#121-line-image-and-container) for 1.0.0. A separate manifest exposes bundled implementations before download. Model decision only. | At U3–U2, check that Gecko identifies a missing implementation before download and runs two differently configured Lines in separate containers from the same image. |
 | 2026-12-22 | D0–D4 · Architecture | Accepted efficiency as the Line priority and flexibility as the Block priority. [Mesh](1-mesh-app/model.md#21-mesh-model) includes independent Blocks that can interact directly. [D4](3-block-anchor/model.md) distinguishes Processing and System Blocks and introduces Director as an application role. Provider lifecycle is unchanged. Model decisions only. | Continue D2. At D4, decide Anchor scope, assess Artifact and define the Director contract and execution model. |
 | 2026-12-18 | D0–D4 · CORE-SEM | Accepted the [Semantic boundary](../docs-modules/semantic/spec/model.md) and [parallel plan](../docs-modules/semantic/spec/status.md). Recorded the translation goal, optional App results, stream discovery, Point data plane and provider responsibilities. Model decisions only. | Review S1 alongside D2. Collect integration evidence separately under S6. |
 | 2026-12-17 | D2 · Gecko runtime | Accepted [Gecko restart and node presence](2-gecko-inventory/model.md#14-gecko-restart-and-node-presence) for 1.0.0 at the model level. Docker handles container restarts. Each Gecko node uses one Zenoh session and a liveliness token. | Verify both rules at U2. Other startup and shutdown decisions remain open. |

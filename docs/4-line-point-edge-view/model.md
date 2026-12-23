@@ -1,6 +1,6 @@
 # Line, Point, Edge, and View
 
-Version 0.10 · December 22, 2026
+Version 0.11 · December 23, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Block / Anchor / Director](../3-block-anchor/model.md)
 
@@ -123,10 +123,10 @@ A View executes outside Point processing. Its definition does not promise a sepa
 
 ## 4. Process and Concrete Line Execution
 
-Process is not part of the core domain vocabulary, but a Line’s execution boundary is concrete:
+In 1.0.0, Gecko starts each running Line from the [shared Line image](../2-gecko-inventory/model.md#121-line-image-and-container). The container and process are execution details of that Line.
 
 ```text
-1 running Line → 1 dedicated OS Process with the Gecko runtime
+1 running Line → 1 Docker container → 1 dedicated OS process with the Gecko runtime
 ```
 
 The runtime executes Points and supported connections within the Line. A Line retains its identity across restarts; the PID changes. Configuration and diagnostics belong to the stable name, while the PID is shown as technical information.
@@ -144,6 +144,10 @@ A Block has no universal process-count rule or mandatory Gecko runtime. Its cont
 The dedicated-process rule for a Line does not describe the internals of the Gecko instance itself or View execution. Process isolation also does not remove shared dependencies on devices and services.
 
 ## 5. Vocabulary Changes
+
+### From Version 0.10 to 0.11
+
+The 1.0.0 execution boundary now includes one container per running Line. Its Points share that container and the Line process.
 
 ### From Version 0.9 to 0.10
 
