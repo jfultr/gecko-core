@@ -1,6 +1,6 @@
 # Gecko: Development Cycle Progress
 
-Version 0.33 · December 23, 2026
+Version 0.34 · December 24, 2026
 
 [Cycle and concepts](0-concepts/index.md#12-development-cycle) · [Mesh / App](1-mesh-app/model.md) · [Foundational modules](core-modules.md)
 
@@ -100,6 +100,7 @@ Earlier diagnostic-task references use the current Inspection term for readabili
 
 | Date | Step | Change and evidence | Next action |
 |---|---|---|---|
+| 2026-12-24 | D2–D4 · Cell | Accepted [Cell](2-gecko-inventory/model.md#122-cell) for 1.0.0. A Cell can run tests before an App exists and specialize to host one Line or a supported Block provider. Model decision only. | At U3–U2, test a Point before App creation, benchmark a Line, verify that failed readiness blocks Activation, then activate the tested configuration after a successful fresh check. Compare container IDs before and after Activation. |
 | 2026-12-23 | D2–D3 · Line packaging | Accepted [one prebuilt Line image and one container per running Line](2-gecko-inventory/model.md#121-line-image-and-container) for 1.0.0. A separate manifest exposes bundled implementations before download. Model decision only. | At U3–U2, check that Gecko identifies a missing implementation before download and runs two differently configured Lines in separate containers from the same image. |
 | 2026-12-22 | D0–D4 · Architecture | Accepted efficiency as the Line priority and flexibility as the Block priority. [Mesh](1-mesh-app/model.md#21-mesh-model) includes independent Blocks that can interact directly. [D4](3-block-anchor/model.md) distinguishes Processing and System Blocks and introduces Director as an application role. Provider lifecycle is unchanged. Model decisions only. | Continue D2. At D4, decide Anchor scope, assess Artifact and define the Director contract and execution model. |
 | 2026-12-18 | D0–D4 · CORE-SEM | Accepted the [Semantic boundary](../docs-modules/semantic/spec/model.md) and [parallel plan](../docs-modules/semantic/spec/status.md). Recorded the translation goal, optional App results, stream discovery, Point data plane and provider responsibilities. Model decisions only. | Review S1 alongside D2. Collect integration evidence separately under S6. |

@@ -1,6 +1,6 @@
 # Gecko Runtime
 
-Gecko runtime model revision 0.41 · December 23, 2026
+Gecko runtime model revision 0.42 · December 24, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Inventory](../../docs-modules/inventory/README.md) · [D2 plan](../../docs-modules/inventory/spec/status.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md) · [Block / Anchor / Director](../3-block-anchor/model.md)
 
@@ -26,15 +26,27 @@ Each implementation supplies its processing libraries in its image and declares 
 
 Gecko prepares images on request. Discovering a GPU alone never triggers an image download. If Docker is unavailable, Core reports the limitation for affected work and keeps the management API available.
 
-**Open questions.** Container and process boundaries for managed Block providers and Inspections remain open, as do image distribution, versioning and cleanup.
+**Open questions.** Image distribution, versioning and cleanup remain open.
 
 #### 1.2.1. Line Image and Container
 
-**Accepted at the model level for 1.0.0.** Start with one prebuilt Docker image for Lines. Gecko runs each Line in its own container from that image. All Points of the Line run together in its [dedicated process](../4-line-point-edge-view/model.md#4-process-and-concrete-line-execution). Two running Lines therefore use the same image and two containers.
+**Accepted at the model level for 1.0.0.** Start with one prebuilt Docker image for Lines. Each running Line has its own [Cell](#122-cell) created from that image. All Points of the Line run together in its [dedicated process](../4-line-point-edge-view/model.md#4-process-and-concrete-line-execution). Two running Lines therefore use the same image and two containers.
 
 Each Point implementation specifies its library dependencies during development. The image maintainers select the Point and Edge implementations and check their dependencies together when building and testing the image. The image includes the Line runtime and the libraries for all bundled implementations. Each Line configuration selects which implementations to use. Gecko neither builds a custom image for a Line nor resolves library versions at startup.
 
 A manifest published alongside the image lists the bundled Point and Edge implementations and their host requirements. The Planner and Gecko can check the selected implementations before downloading the image. Gecko reports any missing implementation as a blocker for that composition. Even when all implementations are present, [connection compatibility](../4-line-point-edge-view/model.md#2-edges-supported-processing-connections), host support, resources and Anchor readiness require separate checks. The manifest format remains open.
+
+#### 1.2.2. Cell
+
+**Accepted at the model level for 1.0.0.** A Cell is a processing environment that Gecko Core can start on request before an App, Line or Block exists. Each Cell runs in one Docker container. Core manages the container and grants access to resources. The Cell loads processing libraries, exercises the devices it can access and reports results. Core can report a container startup failure even if the Cell never responds.
+
+**Before assignment.** A Cell can check GPU access, run a Point implementation on sample inputs, measure its performance and test a candidate Line configuration. A Point test exercises the implementation without creating an independently managed Point. When a Cell performs technical work for an Inspection, [Inventory](../../docs-modules/inventory/spec/model.md#1-inventory-reconnaissance-and-inspection) still owns the Inspection strategy and interprets the results.
+
+**Specialization.** Gecko can dedicate the Cell to one Line or to one supported managed [Block provider](../3-block-anchor/model.md#12-optional-preparation-and-startup-management). The Cell keeps that assignment for the rest of its lifetime. A Line and its Block provider use separate environments. The Cell supplies the execution environment while the Line or provider retains its own identity and contract.
+
+**From test to operation.** Gecko must support running the tested Line configuration in the very same Cell without recreating its container. For example, a user can benchmark a detector, tune the pipeline and select that configuration for an App. Before operational execution, Gecko still requires [fresh readiness checks](../1-mesh-app/model.md#63-app-readiness-readiness-profile-in-the-operation-protocol) and [Activation](../1-mesh-app/model.md#64-activation-permission-for-operational-execution). The implementation may retain a prepared pipeline, loaded models and GPU allocations when their resource contracts allow it. Container continuity alone guarantees none of these.
+
+**Open questions.** Define the Core–Cell control protocol, resource retention and cleanup, and supported provider and Inspection implementations. Whether a [Director](../3-block-anchor/model.md#14-director) needs a separate execution environment remains open at D4.
 
 ### 1.3. Preliminary Gecko Core Composition
 

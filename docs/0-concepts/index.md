@@ -1,6 +1,6 @@
 # Gecko — Concept Map
 
-Version 0.15 · December 22, 2026
+Version 0.16 · December 24, 2026
 
 This document establishes a shared vocabulary for designing the first versions of Gecko. An App defines a shared experience for working on a task, from available capabilities to a verifiable result. The other concepts describe processing, its execution, supported connections, and dependencies on shared services. API formats, configuration formats, and concrete implementation mechanisms will be chosen separately.
 
@@ -108,6 +108,7 @@ The [Semantic subsystem](../../docs-modules/semantic/spec/model.md) defines the 
 | Term | Definition | Practical Boundary |
 |---|---|---|
 | **[Gecko](../2-gecko-inventory/model.md)** | A running runtime instance on a particular machine or platform. | Exposes Inventory and Capabilities, manages local Lines, and connects Blocks through contracts. It may support preparation of known services. |
+| **[Cell](../2-gecko-inventory/model.md#122-cell)** | A processing environment that can start without an assignment and later specialize. | Can test hardware and Point implementations before an App exists, then host a Line or a supported Block provider. |
 | **[Mesh](../1-mesh-app/model.md)** | A decentralized system in which Gecko instances and Blocks exchange facts and capabilities. | Exposes partial discovery results and potential execution locations; supports connection checks and App options without a required main Gecko. A new participant does not change a running composition by itself. |
 | **[App](../1-mesh-app/model.md)** | A composition for a task and a shared experience for interacting with its capabilities, actions, and results. | An external Planner constructs options; Gecko provides validation, startup, observation, and modification regardless of interaction mechanism. The selected option records Lines, Edges, Anchors, Blocks, Views, implementations, and placement. |
 | **[Line](../4-line-point-edge-view/model.md)** | A named processing chain of Points with shared configuration, lifecycle, and diagnostics. | A concrete execution unit: one dedicated process with the Gecko runtime on one Gecko instance. |
@@ -169,7 +170,9 @@ flowchart TB
     Gecko -->|exposes| Device
     Gecko -->|exposes discovered or connected| Camera[Cameras]
     Gecko -->|manages local| Line[Lines]
-    Line -->|executes in| Process[Dedicated Line process]
+    Gecko -->|manages| Cell[Cells]
+    Line -->|runs in its own| Cell
+    Cell -->|when assigned to a Line, hosts| Process[Dedicated Line process]
     Process -->|contains| Runtime[Gecko runtime for the Line]
     Runtime -->|executes| Point[Points of this Line]
     Point -.->|Source Point acquires images from| Camera
@@ -180,13 +183,19 @@ flowchart TB
     Point -.->|implementation uses| Device
 ```
 
-A Line has an explicit boundary: one Gecko instance and one dedicated process with the Gecko runtime during execution. Placement applies to the whole Line. Its Points cannot independently move to other machines without changing the execution structure.
+The name **Cell** has two meanings. A geometric cell marks a bounded region. A living cell can specialize. In Gecko, a Cell provides a boundary for testing before it takes on a specific role. The diagram shows the case where a Cell hosts a Line.
+
+Each running Line occupies one Cell on one Gecko instance and executes in a dedicated process. Placement applies to the whole Line. Its Points cannot independently move to other machines without changing the execution structure.
 
 **One source → one Line is the default policy.** A source can be a camera, file, or another supported source. Multiple inputs within one Line are possible when that scenario is explicitly supported; this is not a commitment for the first version.
 
 A Block participates in the Mesh independently of the Gecko instances that use it. Its implementation defines its service boundary. Sharing a Block does not merge Lines or change their restart boundaries. Gecko may manage service startup where supported, but does not impose a “one dedicated process” rule on every Block.
 
 ### 3.3. Vocabulary Changes
+
+#### From Version 0.15 to 0.16
+
+Cell names the execution environment that can carry a tested configuration into operation. It can exist before any App composition.
 
 #### From Version 0.14 to 0.15
 

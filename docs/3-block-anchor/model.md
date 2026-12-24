@@ -1,6 +1,6 @@
 # Block / Anchor / Director
 
-Version 0.9 · December 22, 2026
+Version 0.10 · December 24, 2026
 
 [Glossary](../0-concepts/index.md) · [Mesh / App](../1-mesh-app/model.md) · [Gecko / Inventory](../2-gecko-inventory/model.md) · [Line / Point / Edge / View](../4-line-point-edge-view/model.md)
 
@@ -56,6 +56,8 @@ An implementation can report its backend, Devices in use, location, and reasons 
 
 Service preparation is an optional Gecko capability, separate from a Block’s contract and App composition. Connecting an existing service does not require it. App composition must account for any preparation a known provider needs. The table describes general execution options. For 1.0.0 the [Gecko packaging rules](../2-gecko-inventory/model.md#12-docker-for-processing-components) require Docker for processing components Gecko manages and leave the packaging of external services to their owners.
 
+Gecko can dedicate a [Cell](../2-gecko-inventory/model.md#122-cell) to a supported managed provider. For example, a Cell used to benchmark inference can host the provider for an inference Block. Gecko still validates the service contract and model readiness. External providers need no Cell.
+
 | Provider Execution Mechanism | Gecko’s Responsibility |
 |---|---|
 | An already running external service | Connect and validate the contract and readiness; process management is not assumed |
@@ -84,6 +86,10 @@ This boundary allows a local rule Point to derive events without a Block. Specif
 The Director determines what the application should do in response to the incident. The [Planner and App Coordinator](../1-mesh-app/model.md#41-app-responsibilities) retain their responsibilities for composition and lifecycle operations. The role alone grants no management permissions. D4 will determine the Director contract, execution model and relationship to Blocks.
 
 ## 2. Vocabulary Changes
+
+### From Version 0.9 to 0.10
+
+A Cell can host a managed provider. The Block contract and provider ownership rules remain unchanged.
 
 ### From Version 0.8 to 0.9
 
